@@ -2,19 +2,25 @@ package fr.damienjourdan.blobby_api.service;
 
 import org.springframework.stereotype.Service;
 
+import fr.damienjourdan.blobby_api.dto.WorldDTO;
+import fr.damienjourdan.blobby_api.mapper.WorldMapper;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.WorldRepository;
 
 @Service 
 public class WorldService {
     private final WorldRepository worldRepository;
+    private final WorldMapper worldMapper;
 
-    public WorldService(WorldRepository worldRepository) {
+    public WorldService(WorldRepository worldRepository, WorldMapper worldMapper) {
         this.worldRepository = worldRepository;
+        this.worldMapper = worldMapper;
     }
 
-    public World findWorld() {
-        return this.worldRepository.findById(1L)
+    public WorldDTO.GetOutput findWorld(Long id) {
+        World world = this.worldRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Monde introuvable !"));
+
+        return worldMapper.toGetOutputDto(world);
     }
 }

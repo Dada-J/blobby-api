@@ -10,6 +10,7 @@ public class WorldDTO {
     @Builder 
     public static class GetOutput {
         public String worldName;
+        public String worldBasePath;
         public String worldFileName;
     }
 }

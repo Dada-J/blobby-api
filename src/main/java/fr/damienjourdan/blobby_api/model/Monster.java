@@ -1,19 +1,21 @@
 package fr.damienjourdan.blobby_api.model;
 
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity 
+@Table (name = "monsters")
 public class Monster {
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
-
-    @Embedded // Monster POSSIÈDE UNE Position
-    private Position position;
+    private int maxHp;
+    private int minAttack;
+    private int maxAttack;
+    private String spriteKey;
 }
