@@ -1,5 +1,6 @@
 package fr.damienjourdan.blobby_api.dto;
 
+import fr.damienjourdan.blobby_api.service.CollisionType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,9 @@ public class MoveDto {
     @AllArgsConstructor 
     @Builder 
     public static class PostOutput {
+        public Boolean success;
+        public String message;
+        public CollisionType eventType;
         public Integer x;
         public Integer y;
     }
