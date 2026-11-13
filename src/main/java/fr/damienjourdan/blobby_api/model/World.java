@@ -26,4 +26,7 @@ public class World {
 
     @OneToMany(mappedBy = "world", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MonsterInstance> monsters = new ArrayList<>();
+
+    @OneToMany(mappedBy = "world", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Player> players = new ArrayList<>();
 }

@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.damienjourdan.blobby_api.dto.WorldDTO;
+import fr.damienjourdan.blobby_api.dto.WorldDto;
 import fr.damienjourdan.blobby_api.service.WorldService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -20,7 +20,7 @@ public class WorldRestController {
 	}
 
 	@GetMapping
-	public WorldDTO.GetOutput get() 
+	public WorldDto.GetOutput get() 
 	{
 		return this.worldService.findWorld(1L);
 	}
