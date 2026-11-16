@@ -1,0 +1,44 @@
+package fr.damienjourdan.blobby_api.service.ws;
+
+import java.util.List;
+
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+import fr.damienjourdan.blobby_api.dto.ws.WorldStateResponseDto;
+import fr.damienjourdan.blobby_api.model.MonsterInstance;
+import fr.damienjourdan.blobby_api.model.Player;
+import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
+import fr.damienjourdan.blobby_api.repository.PlayerRepository;
+
+@Service
+public class GameSyncService {
+
+    private final SimpMessagingTemplate messagingTemplate;
+    private final PlayerRepository playerRepository;
+    private final MonsterInstanceRepository monsterRepository;
+
+    public GameSyncService(SimpMessagingTemplate messagingTemplate, PlayerRepository playerRepository, MonsterInstanceRepository monsterRepository) {
+        this.messagingTemplate = messagingTemplate;
+        this.playerRepository = playerRepository;
+        this.monsterRepository = monsterRepository;
+    }
+
+    public void broadcastWorldState(Long worldId) {
+        // 1. Récupérer toutes les entités du monde
+        // (Adaptez selon vos méthodes de repository)
+        List<Player> players = playerRepository.findAll(); 
+        List<MonsterInstance> monsters = monsterRepository.findAll();
+
+        // 2. Mapper vers le DTO allégé
+        WorldStateResponseDto state = WorldStateResponseDto.builder()
+            .players(players.stream().map(p -> WorldStateResponseDto.PlayerPositionDto.builder()
+                .id(p.getId()).x(p.getPosition().getX()).y(p.getPosition().getY()).build()).toList())
+            .monsters(monsters.stream().map(m -> WorldStateResponseDto.MonsterPositionDto.builder()
+                .id(m.getId()).x(m.getPosition().getX()).y(m.getPosition().getY()).build()).toList())
+            .build();
+
+        // 3. Envoyer sur le canal WebSocket du monde
+        messagingTemplate.convertAndSend("/topic/world/" + worldId, state);
+    }
+}

@@ -15,16 +15,19 @@ import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
 import fr.damienjourdan.blobby_api.service.PositionService;
+import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 
 @Component 
 public class FightPveHandler implements ICollisionHandler {
 
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final PositionService positionService;
+    private final GameSyncService gameSyncService;
 
-    public FightPveHandler(MonsterInstanceRepository monsterInstanceRepository, PositionService positionService) {
+    public FightPveHandler(MonsterInstanceRepository monsterInstanceRepository, PositionService positionService, GameSyncService gameSyncService) {
         this.monsterInstanceRepository = monsterInstanceRepository;
         this.positionService = positionService;
+        this.gameSyncService = gameSyncService;
     }
 
     @Override
@@ -42,6 +45,8 @@ public class FightPveHandler implements ICollisionHandler {
 
         currentMonster.setPosition(list.get(randomIndex));
         monsterInstanceRepository.save(currentMonster);
+
+        gameSyncService.broadcastWorldState(1L);
 
         return MoveDto.PostOutput.builder()
                 .message("Monstre devant toi")
