@@ -5,9 +5,6 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
-import fr.damienjourdan.blobby_api.model.Monster;
-import fr.damienjourdan.blobby_api.model.MonsterInstance;
-import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
@@ -15,8 +12,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
-import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -44,34 +39,19 @@ public class CollisionService {
     }
 
     public CollisionType detect(World world, Integer targetX, Integer targetY) {
-        boolean hitWall = isCollision(world.getName(), world.getFileName(), targetX, targetY);
-
-        // Chercher tous les joueurs dans la map autre que le joueur courant
-        // Chercher tous les monstres dans la map
-
-        List<Player> otherPlayers = playerRepository.findByWorldAndIdNot(world, 1L);
-        List<MonsterInstance> monsters = monsterInstanceRepository.findByWorld(world);
-
-        Optional<Player> collidedPlayer = otherPlayers.stream()
-            .filter(p -> p.getPosition().getX() == targetX && p.getPosition().getY() == targetY)
-            .findFirst();
-
-        // 2. Trouver un monstre à cette position exacte
-        Optional<MonsterInstance> collidedMonster = monsters.stream()
-            .filter(m -> m.getPosition().getX() == targetX && m.getPosition().getY() == targetY)
-            .findFirst();
-
-        if (collidedPlayer.isPresent()) {
-            return CollisionType.PLAYER;
-        } else if (collidedMonster.isPresent()) {
-            return CollisionType.MONSTER;
-        }
-
-        if (hitWall) {
+        if (true == isCollision(world.getName(), world.getFileName(), targetX, targetY)) {
             return CollisionType.WALL;
         }
 
-        return CollisionType.NOTHING;
+        if (true == playerRepository.existsByWorldAndIdNotAndPositionXAndPositionY(world, 1L, targetX, targetY)) {
+            return CollisionType.FIGHT_PVP;
+        }
+
+        if (true == monsterInstanceRepository.existsByWorldAndPositionXAndPositionY(world, targetX, targetY)) {
+            return CollisionType.FIGHT_PVE;
+        }
+
+        return CollisionType.MOVE;
     }
 
     /**
@@ -96,7 +76,7 @@ public class CollisionService {
     /**
      * Charge le fichier JSON une seule fois et transforme le layer "Collision" en tableau 2D.
      */
-    private boolean[][] loadAndParseCollisionGrid(String folderKey, String fileName) {
+    public boolean[][] loadAndParseCollisionGrid(String folderKey, String fileName) {
         System.out.println("[CACHE] Chargement et mise en cache de la map : " + folderKey + "/" + fileName);
         
         try {
