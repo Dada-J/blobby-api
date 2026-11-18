@@ -1,7 +1,5 @@
 package fr.damienjourdan.blobby_api.dto;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import fr.damienjourdan.blobby_api.service.CollisionType;

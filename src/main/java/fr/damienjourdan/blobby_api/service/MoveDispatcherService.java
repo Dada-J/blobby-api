@@ -33,15 +33,15 @@ public class MoveDispatcherService {
         this.handlersMap = handlers.stream().collect(Collectors.toMap(ICollisionHandler::getSupportedType, h -> h));
     }
 
-    public MoveDto.PostOutput processPlayerMove(Integer targetX, Integer targetY) {
-        Player player = playerRepository.findById(1L)
+    public MoveDto.PostOutput processPlayerMove(Long playerId, Integer targetX, Integer targetY) {
+        Player player = playerRepository.findById(playerId)
             .orElseThrow(() -> new IllegalStateException("Joueur introuvable"));
-        World world = worldRepository.findById(1L).orElseThrow();
+        World world = worldRepository.findById(player.getWorld().getId()).orElseThrow();
 
         Position currentPosition = player.getPosition();
         int[] newPosition = calculateNextStep(currentPosition.getX(), currentPosition.getY(), targetX, targetY);
 
-        CollisionType collisionType = collisionService.detect(world, newPosition[0], newPosition[1]);
+        CollisionType collisionType = collisionService.detect(player, newPosition[0], newPosition[1]);
         ICollisionHandler handler = handlersMap.get(collisionType);
 
         if (handler == null) {

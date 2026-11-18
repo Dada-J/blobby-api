@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import fr.damienjourdan.blobby_api.dto.MonsterDto;
+import fr.damienjourdan.blobby_api.dto.PlayerDto;
 import fr.damienjourdan.blobby_api.dto.ws.WorldStateResponseDto;
 import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
@@ -24,7 +26,7 @@ public class GameSyncService {
         this.monsterRepository = monsterRepository;
     }
 
-    public void broadcastWorldState(Long worldId) {
+    public void broadcastWorldState(Player player) {
         // 1. Récupérer toutes les entités du monde
         // (Adaptez selon vos méthodes de repository)
         List<Player> players = playerRepository.findAll(); 
@@ -32,13 +34,23 @@ public class GameSyncService {
 
         // 2. Mapper vers le DTO allégé
         WorldStateResponseDto state = WorldStateResponseDto.builder()
-            .players(players.stream().map(p -> WorldStateResponseDto.PlayerPositionDto.builder()
-                .id(p.getId()).x(p.getPosition().getX()).y(p.getPosition().getY()).build()).toList())
-            .monsters(monsters.stream().map(m -> WorldStateResponseDto.MonsterPositionDto.builder()
-                .id(m.getId()).x(m.getPosition().getX()).y(m.getPosition().getY()).build()).toList())
+            .players(players.stream().map(p -> PlayerDto.builder()
+                    .id(p.getId())
+                    .name(p.getName())
+                    .position(p.getPosition())
+                    .isCurrentPlayer(false)
+                    .build()
+                ).toList()
+            )
+            .monsters(monsters.stream().map(m -> MonsterDto.builder()
+                    .currentHp(m.getCurrentHp())
+                    .name(m.getMonster().getName())
+                    .position(m.getPosition())
+                    .build()
+                ).toList())
             .build();
 
         // 3. Envoyer sur le canal WebSocket du monde
-        messagingTemplate.convertAndSend("/topic/world/" + worldId, state);
+        messagingTemplate.convertAndSend("/topic/world/" + player.getWorld().getId(), state);
     }
 }

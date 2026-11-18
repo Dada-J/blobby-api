@@ -5,6 +5,7 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
+import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
@@ -38,12 +39,14 @@ public class CollisionService {
         this.monsterInstanceRepository = monsterInstanceRepository;
     }
 
-    public CollisionType detect(World world, Integer targetX, Integer targetY) {
+    public CollisionType detect(Player player, Integer targetX, Integer targetY) {
+        World world = player.getWorld();
+
         if (true == isCollision(world.getName(), world.getFileName(), targetX, targetY)) {
             return CollisionType.WALL;
         }
 
-        if (true == playerRepository.existsByWorldAndIdNotAndPositionXAndPositionY(world, 1L, targetX, targetY)) {
+        if (true == playerRepository.existsByWorldAndIdNotAndPositionXAndPositionY(world, player.getId(), targetX, targetY)) {
             return CollisionType.FIGHT_PVP;
         }
 

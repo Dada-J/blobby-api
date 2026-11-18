@@ -30,8 +30,8 @@ public class PositionService {
         List<MonsterInstance> monsters = monsterInstanceRepository.findByWorld(world);
         List<Player> players = playerRepository.findByWorld(world);
 
-        int maxX = cells.length;
-        int maxY = cells[0].length;
+        int maxX = cells[0].length;
+        int maxY = cells.length;
 
         // 3. Marquer les positions des monstres à true
         for (MonsterInstance monster : monsters) {
@@ -41,7 +41,7 @@ public class PositionService {
 
                 // Sécurité pour s'assurer que les coordonnées sont dans la grille
                 if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[x][y] = true; // Case occupée par un monstre
+                    cells[y][x] = true; // Case occupée par un monstre
                 }
             }
         }
@@ -53,16 +53,16 @@ public class PositionService {
                 int y = player.getPosition().getY();
 
                 if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[x][y] = true; // Case occupée par un joueur
+                    cells[y][x] = true; // Case occupée par un joueur
                 }
             }
         }
 
         List<Position> freePositions = new ArrayList<>();
 
-        for (int x = 0; x < cells.length; x++) {
-            for (int y = 0; y < cells[x].length; y++) {
-                if (!cells[x][y]) { // Si la case est libre (false)
+        for (int y = 0; y < maxY; y++) {
+            for (int x = 0; x < maxX; x++) {
+                if (!cells[y][x]) { // Si la case est libre (false)
                     freePositions.add(new Position(x, y));
                 }
             }

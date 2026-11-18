@@ -10,14 +10,17 @@ import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 
 @Component 
 public class MoveHandler implements ICollisionHandler {
 
     private final PlayerRepository playerRepository;
+    private final GameSyncService gameSyncService;
 
-    public MoveHandler(PlayerRepository playerRepository) {
+    public MoveHandler(PlayerRepository playerRepository, GameSyncService gameSyncService) {
         this.playerRepository = playerRepository;
+        this.gameSyncService = gameSyncService;
     }
 
     @Override
@@ -28,6 +31,8 @@ public class MoveHandler implements ICollisionHandler {
 
         player.setPosition(Position.builder().x(targetX).y(targetY).build());
         playerRepository.save(player);
+
+        gameSyncService.broadcastWorldState(player);
         
         return MoveDto.PostOutput.builder()
                 .message("Promenons nous")

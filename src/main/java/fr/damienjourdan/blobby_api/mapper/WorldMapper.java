@@ -6,6 +6,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
+import fr.damienjourdan.blobby_api.dto.MonsterDto;
+import fr.damienjourdan.blobby_api.dto.PlayerDto;
 import fr.damienjourdan.blobby_api.dto.WorldDto;
 import fr.damienjourdan.blobby_api.model.World;
 import lombok.extern.slf4j.Slf4j;
@@ -19,14 +21,14 @@ public class WorldMapper {
         this.props = props;
     }
 
-    public WorldDto.GetOutput toGetOutputDto(World world) {
+    public WorldDto.GetOutput toGetOutputDto(World world, Long playerId) {
 		String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
 		String basePath = baseUrl + "/" + props.getWorldDir() + "/" + world.getName() + "/";
 
         var monsterDtos = world.getMonsters().stream().map(m -> {
                 log.info("{}", m);
 
-                return WorldDto.GetOutput.MonsterDto.builder()
+                return MonsterDto.builder()
                     .currentHp(m.getCurrentHp())
                     .name(m.getMonster().getName())
                     .position(m.getPosition())
@@ -37,10 +39,11 @@ public class WorldMapper {
         var playerDtos = world.getPlayers().stream().map(p -> {
                 log.info("{}", p);
 
-                return WorldDto.GetOutput.PlayerDto.builder()
+                return PlayerDto.builder()
+                    .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())
-                    .isCurrentPlayer(p.getName().equals("WorldOfBoom"))
+                    .isCurrentPlayer(p.getId().equals(playerId))
                     .build();
             }
         ).collect(Collectors.toList());

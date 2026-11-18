@@ -46,7 +46,7 @@ public class FightPveHandler implements ICollisionHandler {
         currentMonster.setPosition(list.get(randomIndex));
         monsterInstanceRepository.save(currentMonster);
 
-        gameSyncService.broadcastWorldState(1L);
+        gameSyncService.broadcastWorldState(player);
 
         return MoveDto.PostOutput.builder()
                 .message("Monstre devant toi")
