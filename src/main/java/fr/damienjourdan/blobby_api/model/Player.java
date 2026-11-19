@@ -22,6 +22,8 @@ public class Player {
 
     private String name;
 
+    private String password;
+
     @Embedded
     private Position position;
 
