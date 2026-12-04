@@ -29,8 +29,8 @@ public class GameSyncService {
     public void broadcastWorldState(Player player) {
         // 1. Récupérer toutes les entités du monde
         // (Adaptez selon vos méthodes de repository)
-        List<Player> players = playerRepository.findAll(); 
-        List<MonsterInstance> monsters = monsterRepository.findAll();
+        List<Player> players = playerRepository.findByWorld(player.getWorld()); 
+        List<MonsterInstance> monsters = monsterRepository.findByWorld(player.getWorld());
 
         // 2. Mapper vers le DTO allégé
         WorldStateResponseDto state = WorldStateResponseDto.builder()

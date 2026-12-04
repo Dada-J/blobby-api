@@ -49,6 +49,7 @@ public class WorldMapper {
         ).collect(Collectors.toList());
 
         return WorldDto.GetOutput.builder()
+                .worldId(world.getId())
                 .worldName(world.getName())
                 .worldBasePath(basePath)
                 .worldFileName(basePath + world.getFileName())

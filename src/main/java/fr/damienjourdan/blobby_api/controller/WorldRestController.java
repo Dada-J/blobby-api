@@ -1,7 +1,8 @@
 package fr.damienjourdan.blobby_api.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,8 +22,8 @@ public class WorldRestController {
 	}
 
 	@GetMapping
-	public WorldDto.GetOutput get(@RequestHeader("X-Player-Id") Long playerId) 
+	public WorldDto.GetOutput get(@AuthenticationPrincipal Jwt jwt) 
 	{
-		return this.worldService.findWorld(playerId);
+		return this.worldService.findWorld(jwt.getClaim("userId"));
 	}
 }

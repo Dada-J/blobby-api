@@ -11,6 +11,7 @@ public class WorldDto {
     @AllArgsConstructor 
     @Builder 
     public static class GetOutput {
+        public Long worldId;
         public String worldName;
         public String worldBasePath;
         public String worldFileName;
