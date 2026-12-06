@@ -15,4 +15,5 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     Optional<Player> findByName(String name);
     List<Player> findByWorldAndIdNot(World world, Long playerId);
     Boolean existsByWorldAndIdNotAndPositionXAndPositionY(World world, Long playerId, Integer x, Integer y);
+    Boolean existsByName(String name);
 }

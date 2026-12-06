@@ -2,19 +2,14 @@ package fr.damienjourdan.blobby_api.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import fr.damienjourdan.blobby_api.dto.MoveDto;
 import fr.damienjourdan.blobby_api.service.MoveDispatcherService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 
 @Slf4j 
@@ -33,16 +28,6 @@ public class MoveRestController {
 		@Valid @RequestBody MoveDto.PostInput input,
 		@AuthenticationPrincipal Jwt jwt
 	) {
-		// String username = jwt.getSubject();
-		// log.info("id: " + jwt.getClaim("userId") + " user: " + username);
-
-		// Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-		// if (authentication != null && authentication.isAuthenticated()) {
-        //     String currentUsername = authentication.getName();
-		// 	log.info(currentUsername);
-        // }
-
 		return moveDispatcherService.processPlayerMove(jwt.getClaim("userId"), input.getX(), input.getY());
 	}
 }
