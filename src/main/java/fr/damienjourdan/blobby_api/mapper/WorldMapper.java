@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
-import fr.damienjourdan.blobby_api.dto.MonsterDto;
-import fr.damienjourdan.blobby_api.dto.PlayerDto;
+import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
+import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
 import fr.damienjourdan.blobby_api.dto.WorldDto;
 import fr.damienjourdan.blobby_api.model.World;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +28,11 @@ public class WorldMapper {
         var monsterDtos = world.getMonsters().stream().map(m -> {
                 log.info("{}", m);
 
-                return MonsterDto.builder()
-                    .currentHp(m.getCurrentHp())
+                return WorldMonsterDto.builder()
+                    .currentEndurance(m.getCurrentEndurance())
                     .name(m.getMonster().getName())
                     .position(m.getPosition())
+                    .level(m.getLevel())
                     .build();
             }
         ).collect(Collectors.toList());
@@ -39,7 +40,7 @@ public class WorldMapper {
         var playerDtos = world.getPlayers().stream().map(p -> {
                 log.info("{}", p);
 
-                return PlayerDto.builder()
+                return WorldPlayerDto.builder()
                     .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())

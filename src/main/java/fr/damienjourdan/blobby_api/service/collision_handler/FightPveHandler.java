@@ -40,6 +40,13 @@ public class FightPveHandler implements ICollisionHandler {
 
         MonsterInstance currentMonster = monsterInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
 
+        // Verify if status permit fight
+        // Fight Player vs Monster
+        // Send xp point to player is success fight
+        // Move monster if kiled
+        // Update player status
+        // Send fight notification
+
         List<Position> list = positionService.findAvailiablePositions(world);
         int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
 

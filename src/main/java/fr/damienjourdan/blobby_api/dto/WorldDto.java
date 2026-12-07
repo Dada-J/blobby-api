@@ -15,7 +15,7 @@ public class WorldDto {
         public String worldName;
         public String worldBasePath;
         public String worldFileName;
-        public List<MonsterDto> monsters;
-        public List<PlayerDto> players;
+        public List<WorldMonsterDto> monsters;
+        public List<WorldPlayerDto> players;
     }
 }

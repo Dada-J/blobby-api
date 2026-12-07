@@ -6,8 +6,9 @@ import lombok.Data;
 
 @Data 
 @Builder 
-public class MonsterDto {
+public class WorldMonsterDto {
     public String name;
-    public Integer currentHp;
+    public Integer currentEndurance;
     public Position position;
+    public Integer level;
 }

@@ -23,7 +23,9 @@ public class MonsterInstance {
     @Embedded 
     private Position position;
 
-    private int currentHp;
+    private Integer currentEndurance;
+
+    private Integer level;
 
     @ManyToOne
     @JoinColumn(name = "world_id")

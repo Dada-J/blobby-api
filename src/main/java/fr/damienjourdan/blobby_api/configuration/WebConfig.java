@@ -10,7 +10,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // S'applique à toutes les routes de l'API et des fichiers statiques
-                .allowedOrigins("http://localhost:4200") // L'adresse de votre application Angular en dev
+                .allowedOriginPatterns("*") // L'adresse de votre application Angular en dev
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Méthodes HTTP autorisées
                 .allowedHeaders("*") // Tous les headers autorisés
                 .allowCredentials(true);

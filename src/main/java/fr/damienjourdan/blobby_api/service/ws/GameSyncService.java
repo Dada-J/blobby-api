@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-import fr.damienjourdan.blobby_api.dto.MonsterDto;
-import fr.damienjourdan.blobby_api.dto.PlayerDto;
+import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
+import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
 import fr.damienjourdan.blobby_api.dto.ws.WorldStateResponseDto;
 import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
@@ -34,7 +34,7 @@ public class GameSyncService {
 
         // 2. Mapper vers le DTO allégé
         WorldStateResponseDto state = WorldStateResponseDto.builder()
-            .players(players.stream().map(p -> PlayerDto.builder()
+            .players(players.stream().map(p -> WorldPlayerDto.builder()
                     .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())
@@ -42,10 +42,11 @@ public class GameSyncService {
                     .build()
                 ).toList()
             )
-            .monsters(monsters.stream().map(m -> MonsterDto.builder()
-                    .currentHp(m.getCurrentHp())
+            .monsters(monsters.stream().map(m -> WorldMonsterDto.builder()
+                    .currentEndurance(m.getCurrentEndurance())
                     .name(m.getMonster().getName())
                     .position(m.getPosition())
+                    .level(m.getLevel())
                     .build()
                 ).toList())
             .build();

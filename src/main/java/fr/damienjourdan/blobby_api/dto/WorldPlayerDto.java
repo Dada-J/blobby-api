@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data 
 @Builder 
-public class PlayerDto {
+public class WorldPlayerDto {
     public Long id;
     public String name;
     public Position position;

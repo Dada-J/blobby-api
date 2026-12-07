@@ -1,5 +1,6 @@
 package fr.damienjourdan.blobby_api.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,6 +24,24 @@ public class Player {
     private String name;
 
     private String password;
+
+    private Integer level;
+
+    private Integer currentLevelExperience;
+
+    private Integer currentEndurance;
+
+    private Integer currentMana;
+
+    private Integer strength;
+
+    private Integer dexterity;
+
+    private Integer endurance;
+
+    private Integer madness;
+
+    private Integer availableStatPoints;
 
     @Embedded
     private Position position;

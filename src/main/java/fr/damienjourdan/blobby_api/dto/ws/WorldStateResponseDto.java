@@ -4,12 +4,12 @@ import lombok.Builder;
 import lombok.Data;
 import java.util.List;
 
-import fr.damienjourdan.blobby_api.dto.MonsterDto;
-import fr.damienjourdan.blobby_api.dto.PlayerDto;
+import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
+import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
 
 @Data
 @Builder
 public class WorldStateResponseDto {
-    private List<PlayerDto> players;
-    private List<MonsterDto> monsters;
+    private List<WorldPlayerDto> players;
+    private List<WorldMonsterDto> monsters;
 }

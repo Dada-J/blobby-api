@@ -16,8 +16,8 @@ public class Monster {
     private Long id;
 
     private String name;
-    private int maxHp;
-    private int minAttack;
-    private int maxAttack;
+    private Integer endurance;
+    private Integer minLevel;
+    private Integer maxLevel;
     private String spriteKey;
 }
