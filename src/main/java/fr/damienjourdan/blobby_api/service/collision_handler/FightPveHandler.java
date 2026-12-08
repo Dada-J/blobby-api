@@ -13,9 +13,11 @@ import fr.damienjourdan.blobby_api.model.Position;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
+import fr.damienjourdan.blobby_api.service.FightService;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
 import fr.damienjourdan.blobby_api.service.PositionService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
+import fr.damienjourdan.blobby_api.util.CombatMath;
 
 @Component 
 public class FightPveHandler implements ICollisionHandler {
@@ -23,11 +25,18 @@ public class FightPveHandler implements ICollisionHandler {
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final PositionService positionService;
     private final GameSyncService gameSyncService;
+    private final FightService fightService;
 
-    public FightPveHandler(MonsterInstanceRepository monsterInstanceRepository, PositionService positionService, GameSyncService gameSyncService) {
+    public FightPveHandler(
+        MonsterInstanceRepository monsterInstanceRepository, 
+        PositionService positionService, 
+        GameSyncService gameSyncService,
+        FightService fightService
+    ) {
         this.monsterInstanceRepository = monsterInstanceRepository;
         this.positionService = positionService;
         this.gameSyncService = gameSyncService;
+        this.fightService = fightService;
     }
 
     @Override
@@ -40,18 +49,7 @@ public class FightPveHandler implements ICollisionHandler {
 
         MonsterInstance currentMonster = monsterInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
 
-        // Verify if status permit fight
-        // Fight Player vs Monster
-        // Send xp point to player is success fight
-        // Move monster if kiled
-        // Update player status
-        // Send fight notification
-
-        List<Position> list = positionService.findAvailiablePositions(world);
-        int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
-
-        currentMonster.setPosition(list.get(randomIndex));
-        monsterInstanceRepository.save(currentMonster);
+        CombatMath.ExchangeOutcome fightResult = fightService.fight(player, currentMonster);
 
         gameSyncService.broadcastWorldState(player);
 
@@ -59,10 +57,10 @@ public class FightPveHandler implements ICollisionHandler {
                 .message("Monstre devant toi")
                 .type(CollisionType.FIGHT_PVE)
                 .fightDescription(FightDescriptionDto.builder()
-                    .damageReceived(0)
-                    .damageDealt(0)
-                    .remainingHp(100)
-                    .opponentRemainingHp(0)
+                    .damageReceived(fightResult.damageTaken())
+                    .damageDealt(fightResult.damageDealt())
+                    .remainingHp(fightResult.remainingPlayerHp())
+                    .opponentRemainingHp(fightResult.remainingMonsterHp())
                     .build()
                 )
                 .build();

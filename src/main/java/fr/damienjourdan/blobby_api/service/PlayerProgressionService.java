@@ -19,10 +19,7 @@ public class PlayerProgressionService {
     }
 
     @Transactional
-    public void grantXp(Long playerId, int gainedXp) {
-        Player player = playerRepository.findById(playerId)
-                .orElseThrow(() -> new IllegalArgumentException("Player not found: " + playerId));
-
+    public void grantXp(Player player, int gainedXp) {
         if (gainedXp <= 0 || player.getLevel() >= LevelCurve.maxLevel()) {
             return;
         }

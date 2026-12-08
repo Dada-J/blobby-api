@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import fr.damienjourdan.blobby_api.dto.PlayerSpecDto;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
+import fr.damienjourdan.blobby_api.util.LevelCurve;
 
 @Service 
 public class PlayerService {
@@ -21,7 +22,7 @@ public class PlayerService {
             .name(player.getName())
             .level(player.getLevel())
             .currentLevelExperience(player.getCurrentLevelExperience())
-            .maxCurrentLevelExperience(player.getLevel() * 10)
+            .maxCurrentLevelExperience(LevelCurve.xpRequiredForNextLevel(player.getLevel()))
             .currentEndurance(player.getCurrentEndurance())
             .endurance(player.getEndurance())
             .currentMana(player.getCurrentMana())
