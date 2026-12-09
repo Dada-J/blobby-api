@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -39,8 +38,8 @@ public class TokenService {
     // ROLE_USER, ROLE_ADMIN  ->  ["USER", "ADMIN"]
     public static List<String> rolesOf(Authentication auth) {
         return auth.getAuthorities().stream()
-            .map(GrantedAuthority::getAuthority)
-            .filter(a -> a.startsWith("ROLE_"))
+            .map(authority -> authority.getAuthority())
+            .filter(a -> a != null && a.startsWith("ROLE_"))
             .map(a -> a.substring("ROLE_".length()))
             .toList();
     }

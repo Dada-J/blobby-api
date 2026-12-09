@@ -1,6 +1,5 @@
 package fr.damienjourdan.blobby_api.model;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

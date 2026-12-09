@@ -1,6 +1,6 @@
 package fr.damienjourdan.blobby_api.service;
 
-import fr.damienjourdan.blobby_api.dto.MoveDto;
+import fr.damienjourdan.blobby_api.dto.MoveOutputDto;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 
@@ -9,5 +9,5 @@ public interface ICollisionHandler {
     CollisionType getSupportedType();
 
     // Exécute la logique métier spécifique et renvoie la réponse pour Angular/Phaser
-    MoveDto.PostOutput handle(Player player, int targetX, int targetY, World world);
+    MoveOutputDto handle(Player player, int targetX, int targetY, World world);
 }

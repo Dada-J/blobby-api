@@ -7,20 +7,20 @@ public final class CombatMath {
     private CombatMath() {}
 
     public record ExchangeOutcome(
-            // Coup du joueur
-            boolean playerHit,
-            boolean playerCritical,
-            int damageDealt,
-            int remainingMonsterHp,
-            boolean monsterDefeated,
-            int xpGained,
+        // Coup du joueur
+        boolean playerHit,
+        boolean playerCritical,
+        int damageDealt,
+        int remainingMonsterHp,
+        boolean monsterDefeated,
+        int experienceGained,
 
-            // Riposte du monstre
-            boolean monsterCountered,
-            boolean playerDodged,
-            int damageTaken,
-            int remainingPlayerHp,
-            boolean playerDefeated
+        // Riposte du monstre
+        boolean monsterCountered,
+        boolean playerDodged,
+        int damageReceived,
+        int remainingEndurance,
+        boolean playerDefeated
     ) {}
 
     /**
@@ -60,7 +60,7 @@ public final class CombatMath {
 
         boolean playerCritical = false;
         int damageDealt = 0;
-        int xpGained = 0;
+        int experienceGained = 0;
         int remainingMonsterHp = currentMonsterHp;
 
         if (playerHit) {
@@ -76,7 +76,7 @@ public final class CombatMath {
             remainingMonsterHp = currentMonsterHp - damageDealt;
 
             if (damageDealt > 0) {
-                xpGained = Math.max(1, (int) Math.round(damageDealt * xpPerDamage));
+                experienceGained = Math.max(1, (int) Math.round(damageDealt * xpPerDamage));
             }
         }
 
@@ -116,7 +116,7 @@ public final class CombatMath {
                 damageDealt,
                 remainingMonsterHp,
                 monsterDefeated,
-                xpGained,
+                experienceGained,
                 monsterCountered,
                 playerDodged,
                 damageTaken,

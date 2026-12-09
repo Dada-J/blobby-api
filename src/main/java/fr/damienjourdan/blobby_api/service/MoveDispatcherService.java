@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import fr.damienjourdan.blobby_api.dto.MoveDto;
+import fr.damienjourdan.blobby_api.dto.MoveOutputDto;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.Position;
 import fr.damienjourdan.blobby_api.model.World;
@@ -30,10 +30,10 @@ public class MoveDispatcherService {
         this.playerRepository = playerRepository;
         this.collisionService = collisionService;
         this.worldRepository = worldRepository;
-        this.handlersMap = handlers.stream().collect(Collectors.toMap(ICollisionHandler::getSupportedType, h -> h));
+        this.handlersMap = handlers.stream().collect(Collectors.toMap(h -> h.getSupportedType(), h -> h));
     }
 
-    public MoveDto.PostOutput processPlayerMove(Long playerId, Integer targetX, Integer targetY) {
+    public MoveOutputDto processPlayerMove(Long playerId, Integer targetX, Integer targetY) {
         Player player = playerRepository.findById(playerId)
             .orElseThrow(() -> new IllegalStateException("Joueur introuvable"));
         World world = worldRepository.findById(player.getWorld().getId()).orElseThrow();

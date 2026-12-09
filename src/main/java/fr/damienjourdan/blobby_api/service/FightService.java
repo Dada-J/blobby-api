@@ -4,7 +4,6 @@ import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.Position;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
-import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.util.CombatMath;
 
 import java.util.List;
@@ -15,21 +14,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class FightService {
 
-    private final PlayerRepository playerRepository;
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final PositionService positionService;
-    private final PlayerProgressionService playerProgressionService;
 
     public FightService(
-        PlayerRepository playerRepository, 
         MonsterInstanceRepository monsterInstanceRepository,
-        PositionService positionService,
-        PlayerProgressionService playerProgressionService
+        PositionService positionService
     ) {
-        this.playerRepository = playerRepository;
         this.monsterInstanceRepository = monsterInstanceRepository;
         this.positionService = positionService;
-        this.playerProgressionService = playerProgressionService;
     }
 
     public CombatMath.ExchangeOutcome fight(Player player, MonsterInstance monster) {
@@ -60,10 +53,8 @@ public class FightService {
             monster.setCurrentEndurance(monster.getMonster().getEndurance());
         } else {
             monster.setCurrentEndurance(outcome.remainingMonsterHp());
-            player.setCurrentEndurance(outcome.remainingPlayerHp());
+            player.setCurrentEndurance(outcome.remainingEndurance());
         }
-
-        playerProgressionService.grantXp(player, outcome.xpGained());
 
         monsterInstanceRepository.save(monster);
 

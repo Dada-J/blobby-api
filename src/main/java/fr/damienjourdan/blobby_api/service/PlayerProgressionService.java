@@ -14,19 +14,38 @@ public class PlayerProgressionService {
 
     private final PlayerRepository playerRepository;
 
+    public record ExperienceProgression(
+        boolean hasLevelUp,
+        int levelUpCount,
+        int level,
+        int currentLevelExperience,
+        int maxCurrentLevelExperience,
+        int statPointsGained,
+        int availableStatPoints
+    ) {}
+
     public PlayerProgressionService(PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;
     }
 
     @Transactional
-    public void grantXp(Player player, int gainedXp) {
+    public ExperienceProgression grantExperience(Player player, int gainedXp) {
         if (gainedXp <= 0 || player.getLevel() >= LevelCurve.maxLevel()) {
-            return;
+            return new ExperienceProgression(
+                false, 
+                0, 
+                player.getLevel(), 
+                player.getCurrentLevelExperience(),
+                LevelCurve.xpRequiredForNextLevel(player.getLevel()),
+                0,
+                player.getAvailableStatPoints()
+            );
         }
 
         int xp = player.getCurrentLevelExperience() + gainedXp;
         int level = player.getLevel();
         int levelsGained = 0;
+        int statPointsGained = 0;
 
         while (level < LevelCurve.maxLevel()) {
             int needed = LevelCurve.xpRequiredForNextLevel(level);
@@ -35,8 +54,8 @@ public class PlayerProgressionService {
             }
             xp -= needed;
             level++;
-            levelsGained++;
-            applyLevelUpRewards(player);
+            levelsGained = levelsGained + 1;
+            statPointsGained = statPointsGained + STAT_POINTS_PER_LEVEL;
         }
 
         // Au niveau max, on borne l'XP courante à 0 (ou on garde l'état propre)
@@ -46,12 +65,18 @@ public class PlayerProgressionService {
 
         player.setLevel(level);
         player.setCurrentLevelExperience(xp);
+        player.setAvailableStatPoints(player.getAvailableStatPoints() + statPointsGained);
 
-        playerRepository.save(player);
-    }
+        Player playerSaved = playerRepository.save(player);
 
-    private void applyLevelUpRewards(Player player) {
-        // 1. Points de statistiques à distribuer (force, endurance, dextérité)
-        player.setAvailableStatPoints(player.getAvailableStatPoints() + STAT_POINTS_PER_LEVEL);
+        return new ExperienceProgression(
+            levelsGained > 0, 
+            levelsGained, 
+            playerSaved.getLevel(), 
+            playerSaved.getCurrentLevelExperience(),
+            LevelCurve.xpRequiredForNextLevel(playerSaved.getLevel()),
+            statPointsGained,
+            playerSaved.getAvailableStatPoints()
+        );
     }
 }
