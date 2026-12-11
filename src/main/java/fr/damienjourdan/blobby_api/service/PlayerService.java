@@ -2,7 +2,7 @@ package fr.damienjourdan.blobby_api.service;
 
 import org.springframework.stereotype.Service;
 
-import fr.damienjourdan.blobby_api.dto.PlayerSpecDto;
+import fr.damienjourdan.blobby_api.dto.PlayerDto;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.util.LevelCurve;
@@ -15,10 +15,10 @@ public class PlayerService {
         this.playerRepository = playerRepository;
     }
 
-    public PlayerSpecDto findSpec(Long playerId) {
+    public PlayerDto.PlayerSpec findSpec(Long playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
 
-        return PlayerSpecDto.builder()
+        return PlayerDto.PlayerSpec.builder()
             .name(player.getName())
             .level(player.getLevel())
             .currentLevelExperience(player.getCurrentLevelExperience())
@@ -30,6 +30,45 @@ public class PlayerService {
             .dexterity(player.getDexterity())
             .madness(player.getMadness())
             .availableStatPoints(player.getAvailableStatPoints())
+            .build();
+    }
+
+    public PlayerDto.PlayerSpec updateSpec(Long playerId, PlayerDto.StatAllocation input) {
+        int totalRequested = input.totalPoints();
+
+        if (totalRequested <= 0) {
+            throw new IllegalArgumentException("At least one stat point must be allocated");
+        }
+
+        Player player = playerRepository.findById(playerId).orElseThrow();
+
+        int available = player.getAvailableStatPoints();
+        if (totalRequested > available) {
+            throw new IllegalArgumentException(
+                "Requested %d stat points, but only %d available".formatted(totalRequested, available)
+            );
+        }
+
+        player.setStrength(player.getStrength() + input.strengthAdded());
+        player.setDexterity(player.getDexterity() + input.dexterityAdded());
+        player.setEndurance(player.getEndurance() + input.enduranceAdded());
+        player.setAvailableStatPoints(available - totalRequested);
+
+        // Si l'endurance augmente les PV max, recalculer ici côté serveur
+        Player saved = playerRepository.save(player);
+
+        return PlayerDto.PlayerSpec.builder()
+            .name(saved.getName())
+            .level(saved.getLevel())
+            .currentLevelExperience(saved.getCurrentLevelExperience())
+            .maxCurrentLevelExperience(LevelCurve.xpRequiredForNextLevel(saved.getLevel()))
+            .currentEndurance(saved.getCurrentEndurance())
+            .endurance(saved.getEndurance())
+            .currentMana(saved.getCurrentMana())
+            .strength(saved.getStrength())
+            .dexterity(saved.getDexterity())
+            .madness(saved.getMadness())
+            .availableStatPoints(saved.getAvailableStatPoints())
             .build();
     }
 }
