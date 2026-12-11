@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.Position;
+import fr.damienjourdan.blobby_api.model.Teleporter;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
+import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
 
 @Service 
 public class PositionService {
@@ -18,17 +20,25 @@ public class PositionService {
     private final CollisionService collisionService;
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final PlayerRepository playerRepository;
+    private final TeleporterRepository teleporterRepository;
 
-    public PositionService(CollisionService collisionService, MonsterInstanceRepository monsterInstanceRepository, PlayerRepository playerRepository) {
+    public PositionService(
+        CollisionService collisionService, 
+        MonsterInstanceRepository monsterInstanceRepository, 
+        PlayerRepository playerRepository,
+        TeleporterRepository teleporterRepository
+    ) {
         this.collisionService = collisionService;
         this.monsterInstanceRepository = monsterInstanceRepository;
         this.playerRepository = playerRepository;
+        this.teleporterRepository = teleporterRepository;
     }
 
     public List<Position> findAvailiablePositions(World world) {
         boolean[][] cells = collisionService.loadAndParseCollisionGrid(world.getName(), world.getFileName());
         List<MonsterInstance> monsters = monsterInstanceRepository.findByWorld(world);
         List<Player> players = playerRepository.findByWorld(world);
+        List<Teleporter> teleporters = teleporterRepository.findByWorldSource(world);
 
         int maxX = cells[0].length;
         int maxY = cells.length;
@@ -54,6 +64,18 @@ public class PositionService {
 
                 if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
                     cells[y][x] = true; // Case occupée par un joueur
+                }
+            }
+        }
+
+        // 5. Marquer les positions des teleporters
+        for (Teleporter teleporter : teleporters) {
+            if (teleporter.getPosition() != null) {
+                int x = teleporter.getPosition().getX();
+                int y = teleporter.getPosition().getY();
+
+                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
+                    cells[y][x] = true; // Case occupée par un teleporteur
                 }
             }
         }

@@ -9,6 +9,7 @@ import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
+import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -23,6 +24,7 @@ public class CollisionService {
     private final CustomProperties props;
     private final ConcurrentHashMap<String, boolean[][]> gridCache = new ConcurrentHashMap<>();
     private final PlayerRepository playerRepository;
+    private final TeleporterRepository teleporterRepository;
     private final MonsterInstanceRepository monsterInstanceRepository;
 
     public CollisionService(
@@ -30,12 +32,14 @@ public class CollisionService {
         ObjectMapper objectMapper,
         CustomProperties props,
         PlayerRepository playerRepository,
+        TeleporterRepository teleporterRepository,
         MonsterInstanceRepository monsterInstanceRepository
     ) {
         this.resourceLoader = resourceLoader;
         this.objectMapper = objectMapper;
         this.props = props;
         this.playerRepository = playerRepository;
+        this.teleporterRepository = teleporterRepository;
         this.monsterInstanceRepository = monsterInstanceRepository;
     }
 
@@ -52,6 +56,10 @@ public class CollisionService {
 
         if (true == monsterInstanceRepository.existsByWorldAndPositionXAndPositionY(world, targetX, targetY)) {
             return CollisionType.FIGHT_PVE;
+        }
+
+        if (true == teleporterRepository.existsByWorldSourceAndPositionXAndPositionY(world, targetX, targetY)) {
+            return CollisionType.TELEPORTER;
         }
 
         return CollisionType.MOVE;

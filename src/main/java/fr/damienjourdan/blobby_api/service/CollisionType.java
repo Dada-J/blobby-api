@@ -6,5 +6,5 @@ public enum CollisionType {
     FIGHT_PVE,          // Combat pve
     FIGHT_PVP,          // Combat pvp
     PICK_UP_ITEM,       // Objet -> Ramasser + Déplacement
-    //TELEPORTER        // Téléporteur -> Proposition TP
+    TELEPORTER          // Téléporteur -> Proposition TP
 }

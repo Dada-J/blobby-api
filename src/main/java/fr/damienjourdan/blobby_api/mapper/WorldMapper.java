@@ -8,6 +8,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
 import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
 import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
+import fr.damienjourdan.blobby_api.dto.WorldTeleporterDto;
 import fr.damienjourdan.blobby_api.dto.WorldDto;
 import fr.damienjourdan.blobby_api.model.World;
 import lombok.extern.slf4j.Slf4j;
@@ -26,8 +27,6 @@ public class WorldMapper {
 		String basePath = baseUrl + "/" + props.getWorldDir() + "/" + world.getName() + "/";
 
         var monsterDtos = world.getMonsters().stream().map(m -> {
-                log.info("{}", m);
-
                 return WorldMonsterDto.builder()
                     .currentEndurance(m.getCurrentEndurance())
                     .name(m.getMonster().getName())
@@ -38,13 +37,19 @@ public class WorldMapper {
         ).collect(Collectors.toList());
 
         var playerDtos = world.getPlayers().stream().map(p -> {
-                log.info("{}", p);
-
                 return WorldPlayerDto.builder()
                     .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())
                     .isCurrentPlayer(p.getId().equals(playerId))
+                    .build();
+            }
+        ).collect(Collectors.toList());
+
+        var teleporterDtos = world.getTeleporters().stream().map(t -> {
+                return WorldTeleporterDto.builder()
+                    .id(t.getId())
+                    .position(t.getPosition())
                     .build();
             }
         ).collect(Collectors.toList());
@@ -56,6 +61,7 @@ public class WorldMapper {
                 .worldFileName(basePath + world.getFileName())
                 .monsters(monsterDtos)
                 .players(playerDtos)
+                .teleporters(teleporterDtos)
                 .build();
     }
 }

@@ -17,5 +17,6 @@ public class WorldDto {
         public String worldFileName;
         public List<WorldMonsterDto> monsters;
         public List<WorldPlayerDto> players;
+        public List<WorldTeleporterDto> teleporters;
     }
 }
