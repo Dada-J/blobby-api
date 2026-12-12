@@ -15,14 +15,16 @@ import java.util.List;
     @JsonSubTypes.Type(value = MoveOutputDto.SimpleMove.class, name = "WALL_MOVE"),
     @JsonSubTypes.Type(value = MoveOutputDto.ItemPickedUp.class, name = "ITEM_PICKED_UP"),
     @JsonSubTypes.Type(value = MoveOutputDto.CombatTriggered.class, name = "COMBAT"),
-    @JsonSubTypes.Type(value = MoveOutputDto.PortalPrompt.class, name = "PORTAL_DESTINATIONS")
+//     @JsonSubTypes.Type(value = MoveOutputDto.PortalPrompt.class, name = "PORTAL_DESTINATIONS"),
+    @JsonSubTypes.Type(value = MoveOutputDto.TeleporterDestination.class, name = "TELEPORTER_DESTINATION")
 })
 public sealed interface MoveOutputDto permits 
     MoveOutputDto.SimpleMove,
     MoveOutputDto.WallMove,
     MoveOutputDto.ItemPickedUp,
     MoveOutputDto.CombatTriggered,
-    MoveOutputDto.PortalPrompt
+    MoveOutputDto.TeleporterDestination
+//     MoveOutputDto.PortalPrompt
 {
     int x();
     int y();
@@ -58,18 +60,16 @@ public sealed interface MoveOutputDto permits
                 int availableStatPoints
     ) implements MoveOutputDto {}
 
-    record PortalDestinationDto(
-            String destinationId,
-            String label,
-            String targetMapId,
-            int targetX,
-            int targetY
-    ) {}
-
-    record PortalPrompt(
+    record TeleporterDestination(
             int x,
             int y,
-            String portalId,
-            List<PortalDestinationDto> destinations
+            long worldId
     ) implements MoveOutputDto {}
+
+//     record PortalPrompt(
+//             int x,
+//             int y,
+//             String portalId,
+//             List<PortalDestinationDto> destinations
+//     ) implements MoveOutputDto {}
 }

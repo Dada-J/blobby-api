@@ -49,14 +49,22 @@ public class TeleporterHandler implements ICollisionHandler {
 
             player.setPosition(list.get(randomIndex));
             player.setWorld(newWorld);
-            playerRepository.save(player);
+            Player playerSaved = playerRepository.save(player);
+            gameSyncService.broadcastWorldState(playerSaved);
+            gameSyncService.broadcastWorldState(player);
+
+            return new MoveOutputDto.TeleporterDestination(
+                targetX,
+                targetY,
+                playerSaved.getWorld().getId()
+            );
         }
 
         gameSyncService.broadcastWorldState(player);
         
         return new MoveOutputDto.SimpleMove(
-            targetX,
-            targetY
+            player.getPosition().getX(),
+            player.getPosition().getY()
         );
     }
 }
