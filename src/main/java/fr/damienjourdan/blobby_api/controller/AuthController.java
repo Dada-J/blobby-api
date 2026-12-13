@@ -132,7 +132,7 @@ public class AuthController {
 
         Player playerSaved = playerRepository.save(player);
 
-        gameSyncService.broadcastWorldState(playerSaved);
+        gameSyncService.broadcastWorldState(playerSaved.getWorld());
 
         SecurityUser securityUser = (SecurityUser) userDetailsServiceImpl.loadUserByUsername(playerSaved.getName());
 

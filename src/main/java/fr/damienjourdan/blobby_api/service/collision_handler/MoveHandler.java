@@ -27,11 +27,10 @@ public class MoveHandler implements ICollisionHandler {
 
     @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
-
         player.setPosition(Position.builder().x(targetX).y(targetY).build());
         playerRepository.save(player);
 
-        gameSyncService.broadcastWorldState(player);
+        gameSyncService.broadcastWorldState(world);
         
         return new MoveOutputDto.SimpleMove(
             targetX,

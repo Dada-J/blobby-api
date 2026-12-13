@@ -37,7 +37,6 @@ public class TeleporterHandler implements ICollisionHandler {
 
     @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
-
         Teleporter teleporter = teleporterRepository.findByPositionXAndPositionYAndWorldSource(targetX, targetY, world).orElseThrow();
         Set<World> worlds = teleporter.getWorldTargets();
 
@@ -50,8 +49,8 @@ public class TeleporterHandler implements ICollisionHandler {
             player.setPosition(list.get(randomIndex));
             player.setWorld(newWorld);
             Player playerSaved = playerRepository.save(player);
-            gameSyncService.broadcastWorldState(playerSaved);
-            gameSyncService.broadcastWorldState(player);
+            gameSyncService.broadcastWorldState(world);
+            gameSyncService.broadcastWorldState(newWorld);
 
             return new MoveOutputDto.TeleporterDestination(
                 targetX,
@@ -60,7 +59,7 @@ public class TeleporterHandler implements ICollisionHandler {
             );
         }
 
-        gameSyncService.broadcastWorldState(player);
+        gameSyncService.broadcastWorldState(world);
         
         return new MoveOutputDto.SimpleMove(
             player.getPosition().getX(),

@@ -49,7 +49,7 @@ public class FightPveHandler implements ICollisionHandler {
 
         ExperienceProgression progress = playerProgressionService.grantExperience(player, fightResult.experienceGained());
 
-        gameSyncService.broadcastWorldState(player);
+        gameSyncService.broadcastWorldState(world);
 
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
