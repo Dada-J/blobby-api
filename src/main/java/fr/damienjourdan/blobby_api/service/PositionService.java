@@ -1,7 +1,10 @@
 package fr.damienjourdan.blobby_api.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Service;
 
@@ -49,54 +52,10 @@ public class PositionService {
         int maxX = cells[0].length;
         int maxY = cells.length;
 
-        // 3. Marquer les positions des monstres à true
-        for (MonsterInstance monster : monsters) {
-            if (monster.getPosition() != null) {
-                int x = monster.getPosition().getX();
-                int y = monster.getPosition().getY();
-
-                // Sécurité pour s'assurer que les coordonnées sont dans la grille
-                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[y][x] = true; // Case occupée par un monstre
-                }
-            }
-        }
-
-        // 4. Marquer les positions des joueurs à true
-        for (Player player : players) {
-            if (player.getPosition() != null) {
-                int x = player.getPosition().getX();
-                int y = player.getPosition().getY();
-
-                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[y][x] = true; // Case occupée par un joueur
-                }
-            }
-        }
-
-        // 5. Marquer les positions des teleporters
-        for (Teleporter teleporter : teleporters) {
-            if (teleporter.getPosition() != null) {
-                int x = teleporter.getPosition().getX();
-                int y = teleporter.getPosition().getY();
-
-                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[y][x] = true; // Case occupée par un teleporteur
-                }
-            }
-        }
-
-        // 6. Marquer les positions des items
-        for (ItemInstance item : items) {
-            if (item.getPosition() != null) {
-                int x = item.getPosition().getX();
-                int y = item.getPosition().getY();
-
-                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
-                    cells[y][x] = true; // Case occupée par un teleporteur
-                }
-            }
-        }
+        markOccupiedCells(cells, monsters, monster -> monster.getPosition());
+        markOccupiedCells(cells, players, player -> player.getPosition());
+        markOccupiedCells(cells, teleporters, teleporter -> teleporter.getPosition());
+        markOccupiedCells(cells, items, item -> item.getPosition());
 
         List<Position> freePositions = new ArrayList<>();
 
@@ -109,5 +68,41 @@ public class PositionService {
         }
 
         return freePositions;
+    }
+
+    public Position findRandomAvailiablePosition(World world) {
+        List<Position> list = this.findAvailiablePositions(world);
+        int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
+        
+        return list.get(randomIndex);
+    }
+
+    private <T> void markOccupiedCells(
+        boolean[][] cells,
+        Collection<T> entities,
+        Function<T, Position> positionExtractor
+    ) {
+        if (cells == null || cells.length == 0 || entities == null || entities.isEmpty()) {
+            return;
+        }
+        
+        int maxX = cells[0].length;
+        int maxY = cells.length;
+
+        for (T entity : entities) {
+            if (entity == null) {
+                continue;
+            }
+            Position pos = positionExtractor.apply(entity);
+            if (pos == null) {
+                continue;
+            }
+            int x = pos.getX();
+            int y = pos.getY();
+
+            if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
+                cells[y][x] = true;
+            }
+        }
     }
 }

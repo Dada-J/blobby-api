@@ -1,8 +1,5 @@
 package fr.damienjourdan.blobby_api.service.collision_handler;
 
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
-
 import org.springframework.stereotype.Component;
 
 import fr.damienjourdan.blobby_api.dto.MoveOutputDto;
@@ -43,10 +40,9 @@ public class PickUpItemHandler implements ICollisionHandler {
     @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
         ItemInstance currentItem = itemInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
+        Position newPosition = positionService.findRandomAvailiablePosition(world);
 
-        List<Position> list = positionService.findAvailiablePositions(world);
-        int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
-        currentItem.setPosition(list.get(randomIndex));
+        currentItem.setPosition(newPosition);
         itemInstanceRepository.save(currentItem);
 
         player.setPosition(Position.builder().x(targetX).y(targetY).build());

@@ -1,8 +1,6 @@
 package fr.damienjourdan.blobby_api.controller;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -122,13 +120,10 @@ public class AuthController {
         player.setPassword(passwordEncoder.encode(req.password()));
 
         World world1 = worldRepository.findById(1L).orElseThrow();
+        Position newPosition = positionService.findRandomAvailiablePosition(world1);
 
         player.setWorld(world1);
-
-        List<Position> list = positionService.findAvailiablePositions(world1);
-        int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
-
-        player.setPosition(list.get(randomIndex));
+        player.setPosition(newPosition);
 
         Player playerSaved = playerRepository.save(player);
 

@@ -6,7 +6,6 @@ import fr.damienjourdan.blobby_api.model.Position;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.util.CombatMath;
 
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
@@ -29,7 +28,6 @@ public class FightService {
         // Exemple : plus le niveau du monstre est élevé, plus chaque point de dégât rapporte d'XP
         double xpPerDamage = 0.5 + (monster.getLevel() * 0.1);
 
-
         CombatMath.ExchangeOutcome outcome = CombatMath.resolveExchange(
             player.getStrength(),
             player.getDexterity(),
@@ -42,13 +40,12 @@ public class FightService {
         );
 
         if (outcome.monsterDefeated() == true) {
-            List<Position> list = positionService.findAvailiablePositions(monster.getWorld());
-            int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
+            Position newPosition = positionService.findRandomAvailiablePosition(monster.getWorld());
             int newLevel = ThreadLocalRandom.current().nextInt(
                 monster.getMonster().getMinLevel(), 
                 monster.getMonster().getMaxLevel() + 1
             );
-            monster.setPosition(list.get(randomIndex));
+            monster.setPosition(newPosition);
             monster.setLevel(newLevel);
             monster.setCurrentEndurance(monster.getMonster().getEndurance());
         } else {

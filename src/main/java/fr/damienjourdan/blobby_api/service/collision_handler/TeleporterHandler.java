@@ -1,8 +1,6 @@
 package fr.damienjourdan.blobby_api.service.collision_handler;
 
-import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Component;
 
@@ -43,10 +41,9 @@ public class TeleporterHandler implements ICollisionHandler {
         if (worlds.size() == 1) {
             World newWorld = worlds.iterator().next();
 
-            List<Position> list = positionService.findAvailiablePositions(newWorld);
-            int randomIndex = ThreadLocalRandom.current().nextInt(list.size());
+            Position newPosition = positionService.findRandomAvailiablePosition(newWorld);
 
-            player.setPosition(list.get(randomIndex));
+            player.setPosition(newPosition);
             player.setWorld(newWorld);
             Player playerSaved = playerRepository.save(player);
             gameSyncService.broadcastWorldState(world);
