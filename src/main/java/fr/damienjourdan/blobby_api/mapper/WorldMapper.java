@@ -42,7 +42,6 @@ public class WorldMapper {
                     .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())
-                    .isCurrentPlayer(p.getId().equals(playerId))
                     .build();
             }
         ).collect(Collectors.toList());

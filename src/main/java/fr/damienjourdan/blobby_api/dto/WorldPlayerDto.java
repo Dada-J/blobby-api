@@ -10,5 +10,4 @@ public class WorldPlayerDto {
     public Long id;
     public String name;
     public Position position;
-    public Boolean isCurrentPlayer;
 }
