@@ -18,5 +18,6 @@ public class WorldDto {
         public List<WorldMonsterDto> monsters;
         public List<WorldPlayerDto> players;
         public List<WorldTeleporterDto> teleporters;
+        public List<WorldItemDto> items;
     }
 }

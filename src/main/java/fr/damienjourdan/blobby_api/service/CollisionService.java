@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import fr.damienjourdan.blobby_api.configuration.CustomProperties;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
+import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
@@ -26,6 +27,7 @@ public class CollisionService {
     private final PlayerRepository playerRepository;
     private final TeleporterRepository teleporterRepository;
     private final MonsterInstanceRepository monsterInstanceRepository;
+    private final ItemInstanceRepository itemInstanceRepository;
 
     public CollisionService(
         ResourceLoader resourceLoader,
@@ -33,7 +35,8 @@ public class CollisionService {
         CustomProperties props,
         PlayerRepository playerRepository,
         TeleporterRepository teleporterRepository,
-        MonsterInstanceRepository monsterInstanceRepository
+        MonsterInstanceRepository monsterInstanceRepository,
+        ItemInstanceRepository itemInstanceRepository
     ) {
         this.resourceLoader = resourceLoader;
         this.objectMapper = objectMapper;
@@ -41,6 +44,7 @@ public class CollisionService {
         this.playerRepository = playerRepository;
         this.teleporterRepository = teleporterRepository;
         this.monsterInstanceRepository = monsterInstanceRepository;
+        this.itemInstanceRepository = itemInstanceRepository;
     }
 
     public CollisionType detect(Player player, Integer targetX, Integer targetY) {
@@ -60,6 +64,10 @@ public class CollisionService {
 
         if (true == teleporterRepository.existsByWorldSourceAndPositionXAndPositionY(world, targetX, targetY)) {
             return CollisionType.TELEPORTER;
+        }
+
+        if (true == itemInstanceRepository.existsByWorldAndPositionXAndPositionY(world, targetX, targetY)) {
+            return CollisionType.PICK_UP_ITEM;
         }
 
         return CollisionType.MOVE;

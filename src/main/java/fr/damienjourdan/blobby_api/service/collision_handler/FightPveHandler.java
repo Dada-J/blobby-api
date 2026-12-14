@@ -40,9 +40,6 @@ public class FightPveHandler implements ICollisionHandler {
 
     @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
-
-        //trouver le monstre & le déplacer
-
         MonsterInstance currentMonster = monsterInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
 
         CombatMath.ExchangeOutcome fightResult = fightService.fight(player, currentMonster);

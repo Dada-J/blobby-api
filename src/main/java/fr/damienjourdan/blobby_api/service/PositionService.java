@@ -5,11 +5,13 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import fr.damienjourdan.blobby_api.model.ItemInstance;
 import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.Position;
 import fr.damienjourdan.blobby_api.model.Teleporter;
 import fr.damienjourdan.blobby_api.model.World;
+import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
@@ -21,17 +23,20 @@ public class PositionService {
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final PlayerRepository playerRepository;
     private final TeleporterRepository teleporterRepository;
+    private final ItemInstanceRepository itemInstanceRepository;
 
     public PositionService(
         CollisionService collisionService, 
         MonsterInstanceRepository monsterInstanceRepository, 
         PlayerRepository playerRepository,
-        TeleporterRepository teleporterRepository
+        TeleporterRepository teleporterRepository,
+        ItemInstanceRepository itemInstanceRepository
     ) {
         this.collisionService = collisionService;
         this.monsterInstanceRepository = monsterInstanceRepository;
         this.playerRepository = playerRepository;
         this.teleporterRepository = teleporterRepository;
+        this.itemInstanceRepository = itemInstanceRepository;
     }
 
     public List<Position> findAvailiablePositions(World world) {
@@ -39,6 +44,7 @@ public class PositionService {
         List<MonsterInstance> monsters = monsterInstanceRepository.findByWorld(world);
         List<Player> players = playerRepository.findByWorld(world);
         List<Teleporter> teleporters = teleporterRepository.findByWorldSource(world);
+        List<ItemInstance> items = itemInstanceRepository.findByWorld(world);
 
         int maxX = cells[0].length;
         int maxY = cells.length;
@@ -73,6 +79,18 @@ public class PositionService {
             if (teleporter.getPosition() != null) {
                 int x = teleporter.getPosition().getX();
                 int y = teleporter.getPosition().getY();
+
+                if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
+                    cells[y][x] = true; // Case occupée par un teleporteur
+                }
+            }
+        }
+
+        // 6. Marquer les positions des items
+        for (ItemInstance item : items) {
+            if (item.getPosition() != null) {
+                int x = item.getPosition().getX();
+                int y = item.getPosition().getY();
 
                 if (x >= 0 && x < maxX && y >= 0 && y < maxY) {
                     cells[y][x] = true; // Case occupée par un teleporteur

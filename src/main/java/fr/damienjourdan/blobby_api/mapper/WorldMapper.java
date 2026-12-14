@@ -10,6 +10,7 @@ import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
 import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
 import fr.damienjourdan.blobby_api.dto.WorldTeleporterDto;
 import fr.damienjourdan.blobby_api.dto.WorldDto;
+import fr.damienjourdan.blobby_api.dto.WorldItemDto;
 import fr.damienjourdan.blobby_api.model.World;
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,6 +55,15 @@ public class WorldMapper {
             }
         ).collect(Collectors.toList());
 
+        var itemDtos = world.getItems().stream().map(i -> {
+                return WorldItemDto.builder()
+                    .id(i.getId())
+                    .position(i.getPosition())
+                    .spriteKey(i.getItem().getSpriteKey())
+                    .build();
+            }
+        ).collect(Collectors.toList());
+
         return WorldDto.GetOutput.builder()
                 .worldId(world.getId())
                 .worldName(world.getName())
@@ -62,6 +72,7 @@ public class WorldMapper {
                 .monsters(monsterDtos)
                 .players(playerDtos)
                 .teleporters(teleporterDtos)
+                .items(itemDtos)
                 .build();
     }
 }

@@ -3,6 +3,7 @@ package fr.damienjourdan.blobby_api.service.ws;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import fr.damienjourdan.blobby_api.dto.WorldItemDto;
 import fr.damienjourdan.blobby_api.dto.WorldMonsterDto;
 import fr.damienjourdan.blobby_api.dto.WorldPlayerDto;
 import fr.damienjourdan.blobby_api.dto.ws.WorldStateResponseDto;
@@ -34,7 +35,14 @@ public class GameSyncService {
                     .position(m.getPosition())
                     .level(m.getLevel())
                     .build()
-                ).toList())
+                ).toList()
+            )
+            .items(world.getItems().stream().map(i -> WorldItemDto.builder()
+                    .position(i.getPosition())
+                    .spriteKey(i.getItem().getSpriteKey())
+                    .build()
+                ).toList()
+            )
             .build();
 
         // 3. Envoyer sur le canal WebSocket du monde
