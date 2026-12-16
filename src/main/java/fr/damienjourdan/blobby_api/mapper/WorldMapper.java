@@ -57,6 +57,7 @@ public class WorldMapper {
         var itemDtos = world.getItems().stream().map(i -> {
                 return WorldItemDto.builder()
                     .id(i.getId())
+                    .name(i.getItem().getName())
                     .position(i.getPosition())
                     .spriteKey(i.getItem().getSpriteKey())
                     .build();

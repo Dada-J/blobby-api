@@ -1,6 +1,8 @@
 package fr.damienjourdan.blobby_api.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,6 +18,16 @@ public class Item {
     private Long id;
 
     private String name;
-    private String type; // Armor & Weapons | Nanabolisant | Zitem
+
+    private String genericName;
+
+    private Integer maxStackable;
+    
+    private Double spawnProbability;
+    
+    @Enumerated(EnumType.STRING)
+    private WalletCategory walletCategory;
+
     private String spriteKey;
+    // world restricted
 }

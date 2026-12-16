@@ -8,6 +8,7 @@ import lombok.Data;
 @Builder 
 public class WorldItemDto {
     public Long id;
+    public String name;
     public String spriteKey;
     public Position position;
 }

@@ -11,28 +11,19 @@ import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.PickUpItemService;
 import fr.damienjourdan.blobby_api.service.PositionService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
+import lombok.RequiredArgsConstructor;
 
 @Component 
+@RequiredArgsConstructor
 public class PickUpItemHandler implements ICollisionHandler {
-
     private final ItemInstanceRepository itemInstanceRepository;
     private final GameSyncService gameSyncService;
     private final PositionService positionService;
     private final PlayerRepository playerRepository;
-
-    public PickUpItemHandler(
-        ItemInstanceRepository itemInstanceRepository, 
-        GameSyncService gameSyncService, 
-        PositionService positionService,
-        PlayerRepository playerRepository
-    ) {
-        this.itemInstanceRepository = itemInstanceRepository;
-        this.gameSyncService = gameSyncService;
-        this.positionService = positionService;
-        this.playerRepository = playerRepository;
-    }
+    private final PickUpItemService pickUpItemService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.PICK_UP_ITEM; }
@@ -44,6 +35,8 @@ public class PickUpItemHandler implements ICollisionHandler {
 
         currentItem.setPosition(newPosition);
         itemInstanceRepository.save(currentItem);
+
+        pickUpItemService.handle(player, currentItem);
 
         player.setPosition(Position.builder().x(targetX).y(targetY).build());
         playerRepository.save(player);
