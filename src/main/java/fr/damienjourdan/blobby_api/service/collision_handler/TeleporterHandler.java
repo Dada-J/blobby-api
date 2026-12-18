@@ -34,7 +34,22 @@ public class TeleporterHandler implements ICollisionHandler {
     public CollisionType getSupportedType() { return CollisionType.TELEPORTER; }
 
     @Override
+    public Integer getManaCost() { return 1; }
+
+    @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
+        double remainingMana = player.getCurrentMana() - this.getManaCost();
+
+        if (remainingMana <= 0) {
+            return new MoveOutputDto.SimpleMove(
+                player.getPosition().getX(),
+                player.getPosition().getY(),
+                player.getCurrentMana()
+            );
+        }
+
+        player.setCurrentMana(remainingMana);
+
         Teleporter teleporter = teleporterRepository.findByPositionXAndPositionYAndWorldSource(targetX, targetY, world).orElseThrow();
         Set<World> worlds = teleporter.getWorldTargets();
 
@@ -60,7 +75,8 @@ public class TeleporterHandler implements ICollisionHandler {
         
         return new MoveOutputDto.SimpleMove(
             player.getPosition().getX(),
-            player.getPosition().getY()
+            player.getPosition().getY(),
+            player.getCurrentMana()
         );
     }
 }

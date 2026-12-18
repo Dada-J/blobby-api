@@ -13,7 +13,6 @@ import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 
 @Component 
 public class MoveHandler implements ICollisionHandler {
-
     private final PlayerRepository playerRepository;
     private final GameSyncService gameSyncService;
 
@@ -26,7 +25,21 @@ public class MoveHandler implements ICollisionHandler {
     public CollisionType getSupportedType() { return CollisionType.MOVE; }
 
     @Override
+    public Integer getManaCost() { return 1; }
+
+    @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
+        double remainingMana = player.getCurrentMana() - this.getManaCost();
+
+        if (remainingMana <= 0 || (player.getPosition().getX() == targetX && player.getPosition().getY() == targetY)) {
+            return new MoveOutputDto.SimpleMove(
+                player.getPosition().getX(),
+                player.getPosition().getY(),
+                player.getCurrentMana()
+            );
+        }
+
+        player.setCurrentMana(remainingMana);
         player.setPosition(Position.builder().x(targetX).y(targetY).build());
         playerRepository.save(player);
 
@@ -34,7 +47,8 @@ public class MoveHandler implements ICollisionHandler {
         
         return new MoveOutputDto.SimpleMove(
             targetX,
-            targetY
+            targetY,
+            player.getCurrentMana()
         );
     }
 }

@@ -6,6 +6,8 @@ import java.util.Set;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -36,7 +38,7 @@ public class Player {
 
     private Integer currentEndurance;
 
-    private Integer currentMana;
+    private Double currentMana = 30.0;
 
     private Integer strength;
 
@@ -48,6 +50,7 @@ public class Player {
 
     private Integer availableStatPoints;
 
+    @Enumerated(EnumType.STRING)
     private WalletType walletType = WalletType.BASIC;
 
     @Embedded

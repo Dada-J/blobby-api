@@ -1,5 +1,8 @@
 package fr.damienjourdan.blobby_api.dto;
 
+import java.util.List;
+
+import fr.damienjourdan.blobby_api.model.WalletCategory;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
@@ -15,11 +18,23 @@ public class PlayerDto {
         public Integer maxCurrentLevelExperience;
         public Integer currentEndurance;
         public Integer endurance;
-        public Integer currentMana;
+        public Double currentMana;
         public Integer strength;
         public Integer dexterity;
         public Integer madness;
         public Integer availableStatPoints;
+    }
+
+    public record PlayerWallet (
+        List<WalletEntryDto> items
+    ) {
+        public record WalletEntryDto(
+            Long id,
+            String name,
+            WalletCategory walletCategory,
+            int quantity,
+            int maxStackable
+        ) {}
     }
 
     public record StatAllocation(

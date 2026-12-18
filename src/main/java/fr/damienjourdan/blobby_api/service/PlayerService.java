@@ -1,8 +1,11 @@
 package fr.damienjourdan.blobby_api.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import fr.damienjourdan.blobby_api.dto.PlayerDto;
+import fr.damienjourdan.blobby_api.model.Item;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.util.LevelCurve;
@@ -31,6 +34,27 @@ public class PlayerService {
             .madness(player.getMadness())
             .availableStatPoints(player.getAvailableStatPoints())
             .build();
+    }
+
+    public PlayerDto.PlayerWallet findWallet(Long playerId) {
+        Player player = playerRepository.findById(playerId).orElseThrow();
+
+        List<PlayerDto.PlayerWallet.WalletEntryDto> itemDtos = player.getItems().stream()
+            .map(entry -> {
+                Item item = entry.getItem();
+                return new PlayerDto.PlayerWallet.WalletEntryDto(
+                        item.getId(),
+                        item.getName(),
+                        item.getWalletCategory(),
+                        entry.getQuantity(),
+                        item.getMaxStackable()
+                );
+            })
+            .toList();
+
+        return new PlayerDto.PlayerWallet(
+                itemDtos
+        );
     }
 
     public PlayerDto.PlayerSpec updateSpec(Long playerId, PlayerDto.StatAllocation input) {

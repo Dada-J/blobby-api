@@ -39,7 +39,25 @@ public class FightPveHandler implements ICollisionHandler {
     public CollisionType getSupportedType() { return CollisionType.FIGHT_PVE; }
 
     @Override
+    public Integer getManaCost() { return 3; }
+
+    @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
+        double remainingMana = player.getCurrentMana() - this.getManaCost();
+
+        if (
+            player.getCurrentEndurance() <= 0 || 
+            remainingMana <= 0
+        ) {
+            return new MoveOutputDto.SimpleMove(
+                player.getPosition().getX(),
+                player.getPosition().getY(),
+                player.getCurrentMana()
+            );
+        }
+
+        player.setCurrentMana(remainingMana);
+
         MonsterInstance currentMonster = monsterInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
 
         CombatMath.ExchangeOutcome fightResult = fightService.fight(player, currentMonster);
@@ -51,6 +69,7 @@ public class FightPveHandler implements ICollisionHandler {
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
+            player.getCurrentMana(),
             fightResult.damageDealt(),
             fightResult.damageReceived(),
             fightResult.remainingEndurance(),

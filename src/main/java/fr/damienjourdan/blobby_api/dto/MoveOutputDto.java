@@ -29,7 +29,8 @@ public sealed interface MoveOutputDto permits
 
     record SimpleMove(
             int x,
-            int y
+            int y,
+            double currentMana
     ) implements MoveOutputDto {}
 
     record WallMove(
@@ -39,12 +40,15 @@ public sealed interface MoveOutputDto permits
 
     record ItemPickedUp(
             int x,
-            int y
+            int y,
+            int currentEndurance,
+            PlayerDto.PlayerWallet updatedWallet
     ) implements MoveOutputDto {}
 
     record CombatTriggered(
                 int x,
                 int y,
+                double currentMana,
                 int damageDealt,
                 int damageReceived,
                 int currentEndurance,

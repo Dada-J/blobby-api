@@ -12,6 +12,9 @@ import fr.damienjourdan.blobby_api.service.ICollisionHandler;
 public class WallHandler implements ICollisionHandler {
     @Override
     public CollisionType getSupportedType() { return CollisionType.WALL; }
+    
+    @Override
+    public Integer getManaCost() { return 0; }
 
     @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {

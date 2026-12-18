@@ -11,7 +11,9 @@ import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.ItemService;
 import fr.damienjourdan.blobby_api.service.PickUpItemService;
+import fr.damienjourdan.blobby_api.service.PlayerService;
 import fr.damienjourdan.blobby_api.service.PositionService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 import lombok.RequiredArgsConstructor;
@@ -24,16 +26,38 @@ public class PickUpItemHandler implements ICollisionHandler {
     private final PositionService positionService;
     private final PlayerRepository playerRepository;
     private final PickUpItemService pickUpItemService;
+	private final PlayerService playerService;
+	private final ItemService itemService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.PICK_UP_ITEM; }
 
     @Override
+    public Integer getManaCost() { return 1; }
+
+    @Override
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
+        double remainingMana = player.getCurrentMana() - this.getManaCost();
+
+        if (remainingMana <= 0) {
+            return new MoveOutputDto.SimpleMove(
+                player.getPosition().getX(),
+                player.getPosition().getY(),
+                player.getCurrentMana()
+            );
+        }
+
+        player.setCurrentMana(remainingMana);
+
         ItemInstance currentItem = itemInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
         Position newPosition = positionService.findRandomAvailiablePosition(world);
 
         currentItem.setPosition(newPosition);
+
+        if (null != currentItem.getItem().getWalletCategory()) {
+            currentItem.setItem(itemService.findRandomItemByWalletCategory(currentItem.getItem().getWalletCategory()));
+        }
+
         itemInstanceRepository.save(currentItem);
 
         pickUpItemService.handle(player, currentItem);
@@ -45,7 +69,9 @@ public class PickUpItemHandler implements ICollisionHandler {
         
         return new MoveOutputDto.ItemPickedUp(
             targetX,
-            targetY
+            targetY,
+            player.getCurrentEndurance(),
+            playerService.findWallet(player.getId())
         );
     }
 }

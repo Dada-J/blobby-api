@@ -10,4 +10,6 @@ public interface ICollisionHandler {
 
     // Exécute la logique métier spécifique et renvoie la réponse pour Angular/Phaser
     MoveOutputDto handle(Player player, int targetX, int targetY, World world);
+
+    Integer getManaCost();
 }
