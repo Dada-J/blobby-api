@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 @JsonTypeInfo(
-        use = JsonTypeInfo.Id.NAME,
-        include = JsonTypeInfo.As.PROPERTY,
-        property = "outcome"
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "outcome"
 )
 @JsonSubTypes({
     @JsonSubTypes.Type(value = MoveOutputDto.SimpleMove.class, name = "SIMPLE_MOVE"),
@@ -26,46 +26,49 @@ public sealed interface MoveOutputDto permits
 {
     int x();
     int y();
+    PlayerDto.PlayerSpec playerSpec();
+    PlayerDto.PlayerWallet wallet();
 
     record SimpleMove(
-            int x,
-            int y,
-            double currentMana
+        int x,
+        int y,
+        PlayerDto.PlayerSpec playerSpec,
+        PlayerDto.PlayerWallet wallet
     ) implements MoveOutputDto {}
 
     record WallMove(
-            int x,
-            int y
+        int x,
+        int y,
+        PlayerDto.PlayerSpec playerSpec,
+        PlayerDto.PlayerWallet wallet
     ) implements MoveOutputDto {}
 
     record ItemPickedUp(
-            int x,
-            int y,
-            int currentEndurance,
-            PlayerDto.PlayerWallet updatedWallet
+        int x,
+        int y,
+        PlayerDto.PlayerSpec playerSpec,
+        PlayerDto.PlayerWallet wallet
     ) implements MoveOutputDto {}
 
     record CombatTriggered(
-                int x,
-                int y,
-                double currentMana,
-                int damageDealt,
-                int damageReceived,
-                int currentEndurance,
-                int experienceGained,
-                boolean hasLevelUp,
-                int levelUpCount,
-                int level,
-                int currentLevelExperience,
-                int maxCurrentLevelExperience,
-                int statPointsGained,
-                int availableStatPoints
+        int x,
+        int y,
+        int damageDealt,
+        int damageReceived,
+        int experienceGained,
+        boolean hasLevelUp,
+        int levelUpCount,
+        int statPointsGained,
+        PlayerDto.PlayerSpec playerSpec,
+        PlayerDto.PlayerWallet wallet
     ) implements MoveOutputDto {}
 
     record TeleporterDestination(
-            int x,
-            int y,
-            long worldId
+        int x,
+        int y,
+        long worldId,
+        PlayerDto.PlayerSpec playerSpec,
+        PlayerDto.PlayerWallet wallet
     ) implements MoveOutputDto {}
 
 //     record PortalPrompt(

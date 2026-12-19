@@ -1,5 +1,6 @@
-package fr.damienjourdan.blobby_api.model;
+package fr.damienjourdan.blobby_api.model.type;
 
+import fr.damienjourdan.blobby_api.model.WalletCategory;
 import lombok.Getter;
 
 @Getter 

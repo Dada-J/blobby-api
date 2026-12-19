@@ -11,29 +11,21 @@ import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.FightService;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
 import fr.damienjourdan.blobby_api.service.PlayerProgressionService;
+import fr.damienjourdan.blobby_api.service.PlayerService;
 import fr.damienjourdan.blobby_api.service.PlayerProgressionService.ExperienceProgression;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 import fr.damienjourdan.blobby_api.util.CombatMath;
+import lombok.RequiredArgsConstructor;
 
 @Component 
+@RequiredArgsConstructor
 public class FightPveHandler implements ICollisionHandler {
 
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final GameSyncService gameSyncService;
     private final FightService fightService;
     private final PlayerProgressionService playerProgressionService;
-
-    public FightPveHandler(
-        MonsterInstanceRepository monsterInstanceRepository, 
-        GameSyncService gameSyncService,
-        FightService fightService,
-        PlayerProgressionService playerProgressionService
-    ) {
-        this.monsterInstanceRepository = monsterInstanceRepository;
-        this.gameSyncService = gameSyncService;
-        this.fightService = fightService;
-        this.playerProgressionService = playerProgressionService;
-    }
+    private final PlayerService playerService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.FIGHT_PVE; }
@@ -52,7 +44,8 @@ public class FightPveHandler implements ICollisionHandler {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),
-                player.getCurrentMana()
+                playerService.findSpec(player.getId()),
+                playerService.findWallet(player.getId())
             );
         }
 
@@ -69,18 +62,14 @@ public class FightPveHandler implements ICollisionHandler {
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
-            player.getCurrentMana(),
             fightResult.damageDealt(),
             fightResult.damageReceived(),
-            fightResult.remainingEndurance(),
             fightResult.experienceGained(),
             progress.hasLevelUp(),
             progress.levelUpCount(),
-            progress.level(),
-            progress.currentLevelExperience(),
-            progress.maxCurrentLevelExperience(),
             progress.statPointsGained(),
-            progress.availableStatPoints()
+            playerService.findSpec(player.getId()),
+            playerService.findWallet(player.getId())
         );
     }
 }

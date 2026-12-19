@@ -12,16 +12,16 @@ import fr.damienjourdan.blobby_api.dto.WorldTeleporterDto;
 import fr.damienjourdan.blobby_api.dto.WorldDto;
 import fr.damienjourdan.blobby_api.dto.WorldItemDto;
 import fr.damienjourdan.blobby_api.model.World;
+import fr.damienjourdan.blobby_api.service.PlayerSkinResolver;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j 
 @Component 
+@RequiredArgsConstructor
 public class WorldMapper {
-    private CustomProperties props;
-
-    public WorldMapper(CustomProperties props) {
-        this.props = props;
-    }
+    private final CustomProperties props;
+    private final PlayerSkinResolver playerSkinResolver;
 
     public WorldDto.GetOutput toGetOutputDto(World world, Long playerId) {
 		String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
@@ -42,6 +42,8 @@ public class WorldMapper {
                     .id(p.getId())
                     .name(p.getName())
                     .position(p.getPosition())
+                    .spriteKeyMe(playerSkinResolver.resolveSkin(p.getCurrentEndurance() > 0, true, p.getGender()))
+                    .spriteKeyOther(playerSkinResolver.resolveSkin(p.getCurrentEndurance() > 0, false, p.getGender()))
                     .build();
             }
         ).collect(Collectors.toList());

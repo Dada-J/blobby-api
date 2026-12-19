@@ -7,9 +7,14 @@ import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.PlayerService;
+import lombok.RequiredArgsConstructor;
 
 @Component 
+@RequiredArgsConstructor
 public class WallHandler implements ICollisionHandler {
+	private final PlayerService playerService;
+    
     @Override
     public CollisionType getSupportedType() { return CollisionType.WALL; }
     
@@ -20,7 +25,9 @@ public class WallHandler implements ICollisionHandler {
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
         return new MoveOutputDto.WallMove(
             targetX,
-            targetY
+            targetY,
+            playerService.findSpec(player.getId()),
+            playerService.findWallet(player.getId())
         );
     }
 }

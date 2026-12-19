@@ -43,7 +43,8 @@ public class PickUpItemHandler implements ICollisionHandler {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),
-                player.getCurrentMana()
+                playerService.findSpec(player.getId()),
+                playerService.findWallet(player.getId())
             );
         }
 
@@ -70,7 +71,7 @@ public class PickUpItemHandler implements ICollisionHandler {
         return new MoveOutputDto.ItemPickedUp(
             targetX,
             targetY,
-            player.getCurrentEndurance(),
+            playerService.findSpec(player.getId()),
             playerService.findWallet(player.getId())
         );
     }

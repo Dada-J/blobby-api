@@ -8,13 +8,16 @@ import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
-import fr.damienjourdan.blobby_api.util.LevelCurve;
+import fr.damienjourdan.blobby_api.service.PlayerService;
+import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 import lombok.RequiredArgsConstructor;
 
 @Component 
 @RequiredArgsConstructor
 public class FightPvpHandler implements ICollisionHandler {
     private final PlayerRepository playerRepository;
+	private final PlayerService playerService;
+    private final GameSyncService gameSyncService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.FIGHT_PVP; }
@@ -35,28 +38,28 @@ public class FightPvpHandler implements ICollisionHandler {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),
-                player.getCurrentMana()
+                playerService.findSpec(player.getId()),
+                playerService.findWallet(player.getId())
             );
         }
 
+        otherPlayer.setCurrentEndurance(0);
         player.setCurrentMana(remainingMana);
         playerRepository.save(player);
+        playerRepository.save(otherPlayer);
+        gameSyncService.broadcastWorldState(world);
 
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
-            player.getCurrentMana(),
             0,
             0,
-            player.getCurrentEndurance(),
             0,
             false,
             0,
-            player.getLevel(),
-            player.getCurrentLevelExperience(),
-            LevelCurve.xpRequiredForNextLevel(player.getLevel()),
             0,
-            player.getAvailableStatPoints()
+            playerService.findSpec(player.getId()),
+            playerService.findWallet(player.getId())
         );
     }
 }

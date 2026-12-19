@@ -13,22 +13,19 @@ import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.PlayerService;
 import fr.damienjourdan.blobby_api.service.PositionService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
+import lombok.RequiredArgsConstructor;
 
 @Component 
+@RequiredArgsConstructor
 public class TeleporterHandler implements ICollisionHandler {
     private final PlayerRepository playerRepository;
     private final TeleporterRepository teleporterRepository;
     private final GameSyncService gameSyncService;
     private final PositionService positionService;
-
-    public TeleporterHandler(PlayerRepository playerRepository, TeleporterRepository teleporterRepository, GameSyncService gameSyncService, PositionService positionService) {
-        this.playerRepository = playerRepository;
-        this.teleporterRepository = teleporterRepository;
-        this.gameSyncService = gameSyncService;
-        this.positionService = positionService;
-    }
+	private final PlayerService playerService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.TELEPORTER; }
@@ -44,7 +41,8 @@ public class TeleporterHandler implements ICollisionHandler {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),
-                player.getCurrentMana()
+                playerService.findSpec(player.getId()),
+                playerService.findWallet(player.getId())
             );
         }
 
@@ -67,7 +65,9 @@ public class TeleporterHandler implements ICollisionHandler {
             return new MoveOutputDto.TeleporterDestination(
                 targetX,
                 targetY,
-                playerSaved.getWorld().getId()
+                playerSaved.getWorld().getId(),
+                playerService.findSpec(player.getId()),
+                playerService.findWallet(player.getId())
             );
         }
 
@@ -76,7 +76,8 @@ public class TeleporterHandler implements ICollisionHandler {
         return new MoveOutputDto.SimpleMove(
             player.getPosition().getX(),
             player.getPosition().getY(),
-            player.getCurrentMana()
+            playerService.findSpec(player.getId()),
+            playerService.findWallet(player.getId())
         );
     }
 }

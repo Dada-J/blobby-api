@@ -3,6 +3,8 @@ package fr.damienjourdan.blobby_api.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import fr.damienjourdan.blobby_api.model.type.Gender;
+import fr.damienjourdan.blobby_api.model.type.WalletType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -52,6 +54,9 @@ public class Player {
 
     @Enumerated(EnumType.STRING)
     private WalletType walletType = WalletType.BASIC;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
     @Embedded
     private Position position;
