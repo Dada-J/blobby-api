@@ -11,6 +11,7 @@ import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.TeleporterRepository;
+import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -18,34 +19,16 @@ import java.io.InputStream;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@RequiredArgsConstructor
 public class CollisionService {
-
     private final ResourceLoader resourceLoader;
     private final ObjectMapper objectMapper;
-    private final CustomProperties props;
     private final ConcurrentHashMap<String, boolean[][]> gridCache = new ConcurrentHashMap<>();
     private final PlayerRepository playerRepository;
     private final TeleporterRepository teleporterRepository;
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final ItemInstanceRepository itemInstanceRepository;
-
-    public CollisionService(
-        ResourceLoader resourceLoader,
-        ObjectMapper objectMapper,
-        CustomProperties props,
-        PlayerRepository playerRepository,
-        TeleporterRepository teleporterRepository,
-        MonsterInstanceRepository monsterInstanceRepository,
-        ItemInstanceRepository itemInstanceRepository
-    ) {
-        this.resourceLoader = resourceLoader;
-        this.objectMapper = objectMapper;
-        this.props = props;
-        this.playerRepository = playerRepository;
-        this.teleporterRepository = teleporterRepository;
-        this.monsterInstanceRepository = monsterInstanceRepository;
-        this.itemInstanceRepository = itemInstanceRepository;
-    }
+    private final CustomProperties props;
 
     public CollisionType detect(Player player, Integer targetX, Integer targetY) {
         World world = player.getWorld();
@@ -99,7 +82,7 @@ public class CollisionService {
         System.out.println("[CACHE] Chargement et mise en cache de la map : " + folderKey + "/" + fileName);
         
         try {
-            String location = "classpath:static/" + props.getWorldDir() + "/" + folderKey + "/" + fileName;
+            String location = "classpath:static/" + props.blobbyApi().worldDir() + "/" + folderKey + "/" + fileName;
             Resource resource = resourceLoader.getResource(location);
 
             if (!resource.exists()) {

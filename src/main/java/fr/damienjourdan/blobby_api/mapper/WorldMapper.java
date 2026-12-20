@@ -20,12 +20,12 @@ import lombok.extern.slf4j.Slf4j;
 @Component 
 @RequiredArgsConstructor
 public class WorldMapper {
-    private final CustomProperties props;
     private final PlayerSkinResolver playerSkinResolver;
+    private final CustomProperties props;
 
     public WorldDto.GetOutput toGetOutputDto(World world, Long playerId) {
 		String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
-		String basePath = baseUrl + "/" + props.getWorldDir() + "/" + world.getName() + "/";
+		String basePath = baseUrl + "/" + props.blobbyApi().worldDir() + "/" + world.getName() + "/";
 
         var monsterDtos = world.getMonsters().stream().map(m -> {
                 return WorldMonsterDto.builder()
