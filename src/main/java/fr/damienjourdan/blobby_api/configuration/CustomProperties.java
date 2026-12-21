@@ -1,5 +1,8 @@
 package fr.damienjourdan.blobby_api.configuration;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.core.io.Resource;
@@ -27,5 +30,12 @@ public record CustomProperties(
 
     public record CorsProperties(
         @NotBlank @DefaultValue("http://localhost:4200") String allowedOrigins
-    ) {}
+    ) {
+        public String[] getOriginsFormated() {
+            return Arrays.stream(this.allowedOrigins().split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
+        }
+    }
 }

@@ -23,6 +23,10 @@ spring:
           authority-prefix: ROLE_
 server:
   port: 8080
+  request:
+    header:
+      forwarded:
+        strategy: framework
 fr:
   damienjourdan:
     env:
