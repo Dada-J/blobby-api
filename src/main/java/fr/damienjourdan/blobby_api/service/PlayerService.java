@@ -9,14 +9,12 @@ import fr.damienjourdan.blobby_api.model.Item;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.util.LevelCurve;
+import lombok.RequiredArgsConstructor;
 
 @Service 
+@RequiredArgsConstructor
 public class PlayerService {
     private final PlayerRepository playerRepository;
-
-    public PlayerService(PlayerRepository playerRepository) {
-        this.playerRepository = playerRepository;
-    }
 
     public PlayerDto.PlayerSpec findSpec(Long playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
@@ -43,17 +41,17 @@ public class PlayerService {
             .map(entry -> {
                 Item item = entry.getItem();
                 return new PlayerDto.PlayerWallet.WalletEntryDto(
-                        item.getId(),
-                        item.getName(),
-                        item.getWalletCategory(),
-                        entry.getQuantity(),
-                        item.getMaxStackable()
+                    entry.getId(),
+                    item.getName(),
+                    item.getWalletCategory(),
+                    entry.getQuantity(),
+                    item.getMaxStackable()
                 );
             })
             .toList();
 
         return new PlayerDto.PlayerWallet(
-                itemDtos
+            itemDtos
         );
     }
 

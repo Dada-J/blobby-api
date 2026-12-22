@@ -30,7 +30,7 @@ public class MoveHandler implements ICollisionHandler {
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
         double remainingMana = player.getCurrentMana() - this.getManaCost();
 
-        if (remainingMana <= 0 || (player.getPosition().getX() == targetX && player.getPosition().getY() == targetY)) {
+        if (remainingMana < 0 || (player.getPosition().getX() == targetX && player.getPosition().getY() == targetY)) {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),

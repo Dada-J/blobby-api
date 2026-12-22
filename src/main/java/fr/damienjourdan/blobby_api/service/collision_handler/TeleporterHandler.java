@@ -37,7 +37,7 @@ public class TeleporterHandler implements ICollisionHandler {
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
         double remainingMana = player.getCurrentMana() - this.getManaCost();
 
-        if (remainingMana <= 0) {
+        if (remainingMana < 0) {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),

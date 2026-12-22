@@ -11,10 +11,10 @@ import fr.damienjourdan.blobby_api.repository.ItemInstanceRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
-import fr.damienjourdan.blobby_api.service.ItemService;
 import fr.damienjourdan.blobby_api.service.PickUpItemService;
 import fr.damienjourdan.blobby_api.service.PlayerService;
 import fr.damienjourdan.blobby_api.service.PositionService;
+import fr.damienjourdan.blobby_api.service.item.ItemService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 import lombok.RequiredArgsConstructor;
 
@@ -39,7 +39,7 @@ public class PickUpItemHandler implements ICollisionHandler {
     public MoveOutputDto handle(Player player, int targetX, int targetY, World world) {
         double remainingMana = player.getCurrentMana() - this.getManaCost();
 
-        if (remainingMana <= 0) {
+        if (remainingMana < 0) {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),

@@ -25,6 +25,8 @@ public class Item {
     
     private Double spawnProbability;
     
+    private String internalName;
+    
     @Enumerated(EnumType.STRING)
     private WalletCategory walletCategory;
 

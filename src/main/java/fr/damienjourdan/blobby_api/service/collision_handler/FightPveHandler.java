@@ -39,7 +39,7 @@ public class FightPveHandler implements ICollisionHandler {
 
         if (
             player.getCurrentEndurance() <= 0 || 
-            remainingMana <= 0
+            remainingMana < 0
         ) {
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
