@@ -93,7 +93,7 @@ public class AuthController {
             .httpOnly(true)
             .secure(cookieSecure) // true en HTTPS / production (en dev HTTP local sur localhost, vérifiez selon votre navigateur)
             .sameSite("Lax") // ou "Strict" ; "None" uniquement si cross-origin en HTTPS
-            .path("/auth")
+            .path("/api/auth")
             .maxAge(RefreshTokenService.REFRESH_TTL)
             .build()
         ;
@@ -151,7 +151,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
-                .path("/auth")
+                .path("/api/auth")
                 .maxAge(RefreshTokenService.REFRESH_TTL)
                 .build();
 
@@ -176,7 +176,7 @@ public class AuthController {
             .httpOnly(true)
             .secure(cookieSecure) // true en prod HTTPS ; alignez avec votre config login
             .sameSite("Lax")
-            .path("/auth")
+            .path("/api/auth")
             .maxAge(Duration.ZERO)
             .build()
         ;
@@ -211,7 +211,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(cookieSecure) // false en dev http://localhost, true en prod HTTPS
                 .sameSite("Lax")
-                .path("/auth")
+                .path("/api/auth")
                 .maxAge(RefreshTokenService.REFRESH_TTL)
                 .build();
 
