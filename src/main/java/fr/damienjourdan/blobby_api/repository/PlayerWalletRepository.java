@@ -1,7 +1,7 @@
 package fr.damienjourdan.blobby_api.repository;
 
 import fr.damienjourdan.blobby_api.model.PlayerWallet;
-import fr.damienjourdan.blobby_api.model.WalletCategory;
+import fr.damienjourdan.blobby_api.model.type.WalletCategory;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

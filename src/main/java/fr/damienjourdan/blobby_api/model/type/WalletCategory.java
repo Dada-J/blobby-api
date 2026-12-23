@@ -1,4 +1,4 @@
-package fr.damienjourdan.blobby_api.model;
+package fr.damienjourdan.blobby_api.model.type;
 
 public enum WalletCategory {
     ARMOR,

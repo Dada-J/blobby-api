@@ -32,7 +32,7 @@ public record CustomProperties(
     ) {
         public String[] getOriginsFormated() {
             return Arrays.stream(this.allowedOrigins().split(","))
-                .map(String::trim)
+                .map(origin -> origin.trim())
                 .filter(origin -> !origin.isEmpty())
                 .toArray(String[]::new);
         }

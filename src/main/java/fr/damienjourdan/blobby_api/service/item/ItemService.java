@@ -10,7 +10,8 @@ import org.springframework.stereotype.Service;
 import fr.damienjourdan.blobby_api.model.Item;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.PlayerWallet;
-import fr.damienjourdan.blobby_api.model.WalletCategory;
+import fr.damienjourdan.blobby_api.model.type.ItemInternalName;
+import fr.damienjourdan.blobby_api.model.type.WalletCategory;
 import fr.damienjourdan.blobby_api.repository.ItemRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerWalletRepository;
@@ -20,7 +21,7 @@ public class ItemService {
     private final ItemRepository itemRepository;
     private final PlayerRepository playerRepository;
     private final PlayerWalletRepository playerWalletRepository;
-    private final Map<String, IItemHandler> handlersMap;
+    private final Map<ItemInternalName, IItemHandler> handlersMap;
 
     public ItemService(
         ItemRepository itemRepository,

@@ -2,7 +2,7 @@ package fr.damienjourdan.blobby_api.dto;
 
 import java.util.List;
 
-import fr.damienjourdan.blobby_api.model.WalletCategory;
+import fr.damienjourdan.blobby_api.model.type.WalletCategory;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;

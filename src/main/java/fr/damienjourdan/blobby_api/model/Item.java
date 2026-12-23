@@ -1,5 +1,7 @@
 package fr.damienjourdan.blobby_api.model;
 
+import fr.damienjourdan.blobby_api.model.type.ItemInternalName;
+import fr.damienjourdan.blobby_api.model.type.WalletCategory;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,7 +27,8 @@ public class Item {
     
     private Double spawnProbability;
     
-    private String internalName;
+    @Enumerated(EnumType.STRING)
+    private ItemInternalName internalName;
     
     @Enumerated(EnumType.STRING)
     private WalletCategory walletCategory;

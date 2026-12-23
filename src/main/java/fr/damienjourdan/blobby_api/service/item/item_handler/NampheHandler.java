@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.PlayerWallet;
+import fr.damienjourdan.blobby_api.model.type.ItemInternalName;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerWalletRepository;
 import fr.damienjourdan.blobby_api.service.item.IItemHandler;
@@ -16,7 +17,7 @@ public class NampheHandler implements IItemHandler {
     private final PlayerWalletRepository playerWalletRepository;
 
     @Override
-    public String getSupportedType() { return "NAMPHE"; }
+    public ItemInternalName getSupportedType() { return ItemInternalName.NAMPHE; }
 
     @Override
     public void handle(Player player, PlayerWallet pw) {

@@ -1,6 +1,5 @@
 package fr.damienjourdan.blobby_api.configuration;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
