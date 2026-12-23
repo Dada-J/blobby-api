@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -32,5 +34,10 @@ public class PlayerWalletRestController {
 	@PutMapping("/item/use")
 	public Boolean putItemUse(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Long playerWalletLineId) {
 		return itemService.useItemWallet(jwt.getClaim("userId"), playerWalletLineId);
+	}
+
+	@DeleteMapping("/item/delete/{id}")
+	public Boolean delteItemUse(@AuthenticationPrincipal Jwt jwt, @Valid @PathVariable Long id) {
+		return itemService.deleteItemWallet(jwt.getClaim("userId"), id);
 	}
 }

@@ -73,4 +73,16 @@ public class ItemService {
 
         return true;
     }
+
+    public Boolean deleteItemWallet(Long playerId, Long playerWalletLineId) {
+        Player player = playerRepository.findById(playerId).orElseThrow();
+        PlayerWallet pw = playerWalletRepository.findById(playerWalletLineId).orElseThrow();
+
+        if (player.equals(pw.getPlayer())) {
+            playerWalletRepository.delete(pw);
+            return true;
+        }
+
+        return false;
+    }
 }
