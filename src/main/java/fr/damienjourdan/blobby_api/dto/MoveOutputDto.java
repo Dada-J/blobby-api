@@ -3,6 +3,8 @@ package fr.damienjourdan.blobby_api.dto;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+import jakarta.annotation.Nullable;
+
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
@@ -28,26 +30,30 @@ public sealed interface MoveOutputDto permits
     int y();
     PlayerDto.PlayerSpec playerSpec();
     PlayerDto.PlayerWallet wallet();
+    @Nullable String notification();
 
     record SimpleMove(
         int x,
         int y,
         PlayerDto.PlayerSpec playerSpec,
-        PlayerDto.PlayerWallet wallet
+        PlayerDto.PlayerWallet wallet,
+        String notification
     ) implements MoveOutputDto {}
 
     record WallMove(
         int x,
         int y,
         PlayerDto.PlayerSpec playerSpec,
-        PlayerDto.PlayerWallet wallet
+        PlayerDto.PlayerWallet wallet,
+        String notification
     ) implements MoveOutputDto {}
 
     record ItemPickedUp(
         int x,
         int y,
         PlayerDto.PlayerSpec playerSpec,
-        PlayerDto.PlayerWallet wallet
+        PlayerDto.PlayerWallet wallet,
+        String notification
     ) implements MoveOutputDto {}
 
     record CombatTriggered(
@@ -60,7 +66,8 @@ public sealed interface MoveOutputDto permits
         int levelUpCount,
         int statPointsGained,
         PlayerDto.PlayerSpec playerSpec,
-        PlayerDto.PlayerWallet wallet
+        PlayerDto.PlayerWallet wallet,
+        String notification
     ) implements MoveOutputDto {}
 
     record TeleporterDestination(
@@ -68,8 +75,19 @@ public sealed interface MoveOutputDto permits
         int y,
         long worldId,
         PlayerDto.PlayerSpec playerSpec,
-        PlayerDto.PlayerWallet wallet
-    ) implements MoveOutputDto {}
+        PlayerDto.PlayerWallet wallet,
+        String notification
+    ) implements MoveOutputDto {
+        public TeleporterDestination(
+            int x,
+            int y,
+            long worldId,
+            PlayerDto.PlayerSpec playerSpec,
+            PlayerDto.PlayerWallet wallet
+        ) {
+            this(x, y, worldId, playerSpec, wallet, null);
+        }
+    }
 
 //     record PortalPrompt(
 //             int x,

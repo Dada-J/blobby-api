@@ -42,7 +42,8 @@ public class TeleporterHandler implements ICollisionHandler {
                 player.getPosition().getX(),
                 player.getPosition().getY(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                "Tu ne disposes pas d'assez de mana pour te téléporter"
             );
         }
 
@@ -67,7 +68,8 @@ public class TeleporterHandler implements ICollisionHandler {
                 targetY,
                 playerSaved.getWorld().getId(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                "Te voila au niveau : " + newWorld.getName()
             );
         }
 
@@ -77,7 +79,8 @@ public class TeleporterHandler implements ICollisionHandler {
             player.getPosition().getX(),
             player.getPosition().getY(),
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            ""
         );
     }
 }

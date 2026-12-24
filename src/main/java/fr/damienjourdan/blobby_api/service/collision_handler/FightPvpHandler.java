@@ -35,11 +35,26 @@ public class FightPvpHandler implements ICollisionHandler {
             otherPlayer.getCurrentEndurance() <= 0 || 
             remainingMana < 0
         ) {
+            String message = "";
+
+            if (remainingMana < 0) {
+                message = "Tu ne disposes pas d'assez de mana pour te battre";
+            }
+
+            if (player.getCurrentEndurance() <= 0) {
+                message = "Ton statut de larve immonde ne te permet pas d'attaquer";
+            }
+
+            if (otherPlayer.getCurrentEndurance() <= 0) {
+                message = "%s étant déjà rosifié, tu ne peux pas l'attaquer".formatted(otherPlayer.getName());
+            }
+
             return new MoveOutputDto.SimpleMove(
                 player.getPosition().getX(),
                 player.getPosition().getY(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                message
             );
         }
 
@@ -59,7 +74,8 @@ public class FightPvpHandler implements ICollisionHandler {
             0,
             0,
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            ""
         );
     }
 }

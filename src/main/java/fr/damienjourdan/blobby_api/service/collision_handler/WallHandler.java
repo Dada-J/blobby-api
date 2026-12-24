@@ -27,7 +27,8 @@ public class WallHandler implements ICollisionHandler {
             targetX,
             targetY,
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            "Tu viens de te manger un mur"
         );
     }
 }

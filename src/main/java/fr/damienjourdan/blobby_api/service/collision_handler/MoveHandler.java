@@ -35,7 +35,8 @@ public class MoveHandler implements ICollisionHandler {
                 player.getPosition().getX(),
                 player.getPosition().getY(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                "Tu ne disposes pas d'assez de mana pour te déplacer"
             );
         }
 
@@ -49,7 +50,8 @@ public class MoveHandler implements ICollisionHandler {
             targetX,
             targetY,
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            "Promenons nous dans le donjon"
         );
     }
 }

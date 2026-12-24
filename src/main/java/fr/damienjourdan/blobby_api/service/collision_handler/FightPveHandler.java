@@ -45,7 +45,8 @@ public class FightPveHandler implements ICollisionHandler {
                 player.getPosition().getX(),
                 player.getPosition().getY(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                "Tu ne disposes pas d'assez de mana pour te battre"
             );
         }
 
@@ -59,6 +60,41 @@ public class FightPveHandler implements ICollisionHandler {
 
         gameSyncService.broadcastWorldState(world);
 
+        // String message = """
+        // Tu te fends d'une belle mandale dans la gueule à l'intention du Gros Panda...
+        // le coup est porté avec brio... Le Gros Panda est touché de plein fouet et perd 5080PdV(s)...
+
+        // Le Gros Panda riposte par un beau coup de griffe mais il te rate lamentablement...
+
+        // Tu gagnes 13364 xps et 1740 point(s) de folie... accédant par là même au niveau 2158 !!!
+        // """;
+
+        String message = """
+            damageDealt : %s PdV(s)
+            damageReceived : %s PdV(s)
+            experienceGained : %s xps
+            monsterCountered : %s
+            monsterDefeated : %s
+            playerCritical : %s
+            playerHit : %s
+            playerDodged : %s
+            playerDefeated : %s
+            hasLevelUp : %s
+            level : %s
+        """.formatted(
+            fightResult.damageDealt(),
+            fightResult.damageReceived(),
+            fightResult.experienceGained(),
+            fightResult.monsterCountered(),
+            fightResult.monsterDefeated(),
+            fightResult.playerCritical(),
+            fightResult.playerHit(),
+            fightResult.playerDodged(),
+            fightResult.playerDefeated(),
+            progress.hasLevelUp(),
+            progress.level()
+        );
+
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
@@ -69,7 +105,8 @@ public class FightPveHandler implements ICollisionHandler {
             progress.levelUpCount(),
             progress.statPointsGained(),
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            message
         );
     }
 }

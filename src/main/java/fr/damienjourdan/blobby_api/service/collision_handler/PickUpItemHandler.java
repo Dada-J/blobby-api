@@ -44,7 +44,8 @@ public class PickUpItemHandler implements ICollisionHandler {
                 player.getPosition().getX(),
                 player.getPosition().getY(),
                 playerService.findSpec(player.getId()),
-                playerService.findWallet(player.getId())
+                playerService.findWallet(player.getId()),
+                "Tu ne disposes pas d'assez de mana pour récupérer cet objet"
             );
         }
 
@@ -72,7 +73,8 @@ public class PickUpItemHandler implements ICollisionHandler {
             targetX,
             targetY,
             playerService.findSpec(player.getId()),
-            playerService.findWallet(player.getId())
+            playerService.findWallet(player.getId()),
+            "Tu viens de ramasser l'objet : " + currentItem.getItem().getName()
         );
     }
 }
