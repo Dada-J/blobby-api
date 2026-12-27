@@ -8,6 +8,7 @@ import fr.damienjourdan.blobby_api.model.type.ItemInternalName;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.repository.PlayerWalletRepository;
 import fr.damienjourdan.blobby_api.service.item.IItemHandler;
+import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
 import lombok.RequiredArgsConstructor;
 
 @Component
@@ -15,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 public class SuperNanabolisantHandler implements IItemHandler {
     private final PlayerRepository playerRepository;
     private final PlayerWalletRepository playerWalletRepository;
+    private final GameSyncService gameSyncService;
 
     @Override
     public ItemInternalName getSupportedType() { return ItemInternalName.SUPER_NANABOLISANT; }
@@ -34,6 +36,8 @@ public class SuperNanabolisantHandler implements IItemHandler {
             } else {
                 playerWalletRepository.delete(pw);
             }
+
+            gameSyncService.broadcastWorldState(player.getWorld());
         }
     }
 }
