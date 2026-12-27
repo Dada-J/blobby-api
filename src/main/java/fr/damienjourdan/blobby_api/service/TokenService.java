@@ -12,26 +12,24 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 import fr.damienjourdan.blobby_api.configuration.JwtKeyConfig;
+import lombok.RequiredArgsConstructor;
 
 @Service 
+@RequiredArgsConstructor
 public class TokenService {
     public static final Duration ACCESS_TTL = Duration.ofMinutes(15);
 
     private final JwtEncoder encoder;
 
-    public TokenService(JwtEncoder encoder) {
-        this.encoder = encoder;
-    }
-
     public String accessToken(UUID userId, String username, List<String> roles) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
             .issuer(JwtKeyConfig.ISSUER)
-            .subject(username)
+            .subject(userId.toString())
             .issuedAt(now)
             .expiresAt(now.plus(ACCESS_TTL))
             .claim("roles", roles)                      // e.g. ["USER", "ADMIN"]
-            .claim("userId", userId)
+            .claim("username", username)
             .build();
         return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
     }

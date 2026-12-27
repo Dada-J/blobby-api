@@ -16,28 +16,26 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
-public class JwtCurrentUserProvider implements CurrentUserProvider {
-    private static final String USER_ID_CLAIM = "userId";
-    
+public class JwtCurrentUserProvider implements CurrentUserProvider {    
     private final PlayerRepository playerRepository;
 
     @Override
     public UUID currentUserId() {
         Jwt jwt = extractJwt();
-        String rawId = jwt.getClaimAsString(USER_ID_CLAIM);
+        String rawSubject = jwt.getSubject();
 
-        if (rawId == null) {
-            throw new AuthenticationCredentialsNotFoundException("Claim JWT manquant : " + USER_ID_CLAIM);
+        if (rawSubject == null) {
+            throw new AuthenticationCredentialsNotFoundException("Subject JWT manquant");
         }
 
-        if (rawId == null || rawId.isBlank()) {
-            throw new BadCredentialsException("Claim userId manquant");
+        if (rawSubject == null || rawSubject.isBlank()) {
+            throw new BadCredentialsException("Subject manquant");
         }
 
         try {
-            return UUID.fromString(rawId);
+            return UUID.fromString(rawSubject);
         } catch (NumberFormatException exception) {
-            throw new BadCredentialsException("Claim userId invalide", exception);
+            throw new BadCredentialsException("Subject invalide", exception);
         }
     }
 
