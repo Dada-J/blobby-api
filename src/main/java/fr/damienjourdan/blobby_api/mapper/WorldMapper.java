@@ -1,5 +1,6 @@
 package fr.damienjourdan.blobby_api.mapper;
 
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
@@ -23,7 +24,7 @@ public class WorldMapper {
     private final PlayerSkinResolver playerSkinResolver;
     private final CustomProperties props;
 
-    public WorldDto.GetOutput toGetOutputDto(World world, Long playerId) {
+    public WorldDto.GetOutput toGetOutputDto(World world, UUID playerId) {
 		String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
 		String basePath = baseUrl + "/" + props.blobbyApi().worldDir() + "/" + world.getName() + "/";
 

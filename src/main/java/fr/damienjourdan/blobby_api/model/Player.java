@@ -2,10 +2,15 @@ package fr.damienjourdan.blobby_api.model;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
+
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.annotations.UuidGenerator.Style;
 
 import fr.damienjourdan.blobby_api.model.type.Gender;
 import fr.damienjourdan.blobby_api.model.type.WalletType;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -26,9 +31,15 @@ import lombok.Setter;
 @Setter 
 @Table (name = "players")
 public class Player {
+    // @Id
+    // @GeneratedValue (strategy = GenerationType.IDENTITY)
+    // private Long id;
+
     @Id
-    @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @UuidGenerator(style = Style.VERSION_7)
+    @Column(updatable = false, nullable = false)
+    private UUID id;
 
     private String name;
 

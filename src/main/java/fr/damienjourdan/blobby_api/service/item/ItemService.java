@@ -2,6 +2,7 @@ package fr.damienjourdan.blobby_api.service.item;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -42,7 +43,7 @@ public class ItemService {
         return items.get(randomIndex);
     }
 
-    public Boolean useItemWallet(Long playerId, Long playerWalletLineId) {
+    public Boolean useItemWallet(UUID playerId, Long playerWalletLineId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
         PlayerWallet pw = playerWalletRepository.findById(playerWalletLineId).orElseThrow();
 
@@ -74,7 +75,7 @@ public class ItemService {
         return true;
     }
 
-    public Boolean deleteItemWallet(Long playerId, Long playerWalletLineId) {
+    public Boolean deleteItemWallet(UUID playerId, Long playerWalletLineId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
         PlayerWallet pw = playerWalletRepository.findById(playerWalletLineId).orElseThrow();
 

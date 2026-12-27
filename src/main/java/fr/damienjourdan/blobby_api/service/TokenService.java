@@ -3,6 +3,7 @@ package fr.damienjourdan.blobby_api.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -22,7 +23,7 @@ public class TokenService {
         this.encoder = encoder;
     }
 
-    public String accessToken(Long userId, String username, List<String> roles) {
+    public String accessToken(UUID userId, String username, List<String> roles) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
             .issuer(JwtKeyConfig.ISSUER)

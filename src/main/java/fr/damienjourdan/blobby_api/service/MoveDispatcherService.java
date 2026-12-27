@@ -2,6 +2,7 @@ package fr.damienjourdan.blobby_api.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -33,7 +34,7 @@ public class MoveDispatcherService {
         this.handlersMap = handlers.stream().collect(Collectors.toMap(h -> h.getSupportedType(), h -> h));
     }
 
-    public MoveOutputDto processPlayerMove(Long playerId, Integer targetX, Integer targetY) {
+    public MoveOutputDto processPlayerMove(UUID playerId, Integer targetX, Integer targetY) {
         Player player = playerRepository.findById(playerId)
             .orElseThrow(() -> new IllegalStateException("Joueur introuvable"));
         World world = worldRepository.findById(player.getWorld().getId()).orElseThrow();

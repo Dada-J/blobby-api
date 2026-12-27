@@ -1,5 +1,7 @@
 package fr.damienjourdan.blobby_api.service;
 
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 
 import fr.damienjourdan.blobby_api.dto.WorldDto;
@@ -21,7 +23,7 @@ public class WorldService {
         this.playerRepository = playerRepository;
     }
 
-    public WorldDto.GetOutput findWorld(Long playerId) {
+    public WorldDto.GetOutput findWorld(UUID playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
         World world = this.worldRepository.findById(player.getWorld().getId())
                 .orElseThrow(() -> new RuntimeException("Monde introuvable !"));

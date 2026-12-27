@@ -1,6 +1,7 @@
 package fr.damienjourdan.blobby_api.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -16,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class PlayerService {
     private final PlayerRepository playerRepository;
 
-    public PlayerDto.PlayerSpec findSpec(Long playerId) {
+    public PlayerDto.PlayerSpec findSpec(UUID playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
 
         return PlayerDto.PlayerSpec.builder()
@@ -34,7 +35,7 @@ public class PlayerService {
             .build();
     }
 
-    public PlayerDto.PlayerWallet findWallet(Long playerId) {
+    public PlayerDto.PlayerWallet findWallet(UUID playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow();
 
         List<PlayerDto.PlayerWallet.WalletEntryDto> itemDtos = player.getItems().stream()
@@ -55,7 +56,7 @@ public class PlayerService {
         );
     }
 
-    public PlayerDto.PlayerSpec updateSpec(Long playerId, PlayerDto.StatAllocation input) {
+    public PlayerDto.PlayerSpec updateSpec(UUID playerId, PlayerDto.StatAllocation input) {
         int totalRequested = input.totalPoints();
 
         if (totalRequested <= 0) {
