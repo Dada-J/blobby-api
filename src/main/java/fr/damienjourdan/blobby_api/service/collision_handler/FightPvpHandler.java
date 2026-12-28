@@ -3,6 +3,7 @@ package fr.damienjourdan.blobby_api.service.collision_handler;
 import org.springframework.stereotype.Component;
 
 import fr.damienjourdan.blobby_api.dto.MoveOutputDto;
+import fr.damienjourdan.blobby_api.dto.PlayerHpEvent;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
@@ -63,6 +64,9 @@ public class FightPvpHandler implements ICollisionHandler {
         playerRepository.save(player);
         playerRepository.save(otherPlayer);
         gameSyncService.broadcastWorldState(world);
+
+        PlayerHpEvent playerHpEvent = new PlayerHpEvent(otherPlayer.getCurrentEndurance());
+        gameSyncService.notifyHpChanged(otherPlayer.getId(), playerHpEvent);
 
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
