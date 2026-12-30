@@ -4,8 +4,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class CombatMath {
 
-    private CombatMath() {}
-
     public record ExchangeOutcome(
         // Coup du joueur
         boolean playerHit,
@@ -26,7 +24,7 @@ public final class CombatMath {
     /**
      * Calcule un tour complet (coup du joueur + riposte du monstre si le monstre survit).
      */
-    public static ExchangeOutcome resolveExchange(
+    public static ExchangeOutcome resolvePveExchange(
             int strength,
             int dexterity,
             int endurance,
@@ -122,6 +120,31 @@ public final class CombatMath {
                 damageTaken,
                 remainingPlayerHp,
                 playerDefeated
+        );
+    }
+
+    public static ExchangeOutcome resolvePvpExchange(
+            int strength,
+            int dexterity,
+            int endurance,
+            int currentPlayerHp,
+            int opponentStrength,
+            int opponentDexterity,
+            int opponentEndurance,
+            int opponentHp
+    ) {
+        return new ExchangeOutcome(
+                true,
+                true,
+                opponentHp,
+                0,
+                true,
+                0,
+                false,
+                false,
+                0,
+                currentPlayerHp,
+                false
         );
     }
 

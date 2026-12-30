@@ -8,9 +8,13 @@ import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.repository.PlayerRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
+import fr.damienjourdan.blobby_api.service.FightPvpService;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
+import fr.damienjourdan.blobby_api.service.PlayerProgressionService;
+import fr.damienjourdan.blobby_api.service.PlayerProgressionService.ExperienceProgression;
 import fr.damienjourdan.blobby_api.service.PlayerService;
 import fr.damienjourdan.blobby_api.service.ws.GameSyncService;
+import fr.damienjourdan.blobby_api.util.CombatMath;
 import lombok.RequiredArgsConstructor;
 
 @Component 
@@ -19,6 +23,8 @@ public class FightPvpHandler implements ICollisionHandler {
     private final PlayerRepository playerRepository;
 	private final PlayerService playerService;
     private final GameSyncService gameSyncService;
+    private final FightPvpService fightPvpService;
+    private final PlayerProgressionService playerProgressionService;
 
     @Override
     public CollisionType getSupportedType() { return CollisionType.FIGHT_PVP; }
@@ -59,10 +65,11 @@ public class FightPvpHandler implements ICollisionHandler {
             );
         }
 
-        otherPlayer.setCurrentEndurance(0);
         player.setCurrentMana(remainingMana);
-        playerRepository.save(player);
-        playerRepository.save(otherPlayer);
+
+        CombatMath.ExchangeOutcome fightResult = fightPvpService.fight(player, otherPlayer);
+        ExperienceProgression progress = playerProgressionService.grantExperience(player, fightResult.experienceGained());
+
         gameSyncService.broadcastWorldState(world);
 
         PlayerHpEvent playerHpEvent = new PlayerHpEvent(otherPlayer.getCurrentEndurance());
@@ -71,15 +78,15 @@ public class FightPvpHandler implements ICollisionHandler {
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
-            0,
-            0,
-            0,
-            false,
-            0,
-            0,
+            fightResult.damageDealt(),
+            fightResult.damageReceived(),
+            fightResult.experienceGained(),
+            progress.hasLevelUp(),
+            progress.levelUpCount(),
+            progress.statPointsGained(),
             playerService.findSpec(player.getId()),
             playerService.findWallet(player.getId()),
-            ""
+            "Pvp fight"
         );
     }
 }

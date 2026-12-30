@@ -10,7 +10,7 @@ import fr.damienjourdan.blobby_api.model.World;
 import fr.damienjourdan.blobby_api.model.type.Gender;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
-import fr.damienjourdan.blobby_api.service.FightService;
+import fr.damienjourdan.blobby_api.service.FightPveService;
 import fr.damienjourdan.blobby_api.service.ICollisionHandler;
 import fr.damienjourdan.blobby_api.service.PlayerProgressionService;
 import fr.damienjourdan.blobby_api.service.PlayerService;
@@ -25,7 +25,7 @@ public class FightPveHandler implements ICollisionHandler {
 
     private final MonsterInstanceRepository monsterInstanceRepository;
     private final GameSyncService gameSyncService;
-    private final FightService fightService;
+    private final FightPveService fightPveService;
     private final PlayerProgressionService playerProgressionService;
     private final PlayerService playerService;
 
@@ -56,7 +56,7 @@ public class FightPveHandler implements ICollisionHandler {
 
         MonsterInstance currentMonster = monsterInstanceRepository.findByWorldAndPositionXAndPositionY(world, targetX, targetY).orElseThrow();
 
-        CombatMath.ExchangeOutcome fightResult = fightService.fight(player, currentMonster);
+        CombatMath.ExchangeOutcome fightResult = fightPveService.fight(player, currentMonster);
 
         ExperienceProgression progress = playerProgressionService.grantExperience(player, fightResult.experienceGained());
 
@@ -85,30 +85,30 @@ public class FightPveHandler implements ICollisionHandler {
     ) {
         Monster monster =  monsterI.getMonster(); 
 
-        String monster1 = "du " + monster.getName();
-        String monster2 = "Le " + monster.getName();
+        String monsterOf = "du " + monster.getName();
+        String monsterThe = "Le " + monster.getName();
 
         if (Gender.FEMALE == monster.getGender()) {
-            monster1 = "de la " + monster.getName();
-            monster2 = "La " + monster.getName();
+            monsterOf = "de la " + monster.getName();
+            monsterThe = "La " + monster.getName();
         }
 
         String playerAttack = "d'une belle mandale";
-        String message = "Tu te fends %s dans la gueule à l'intention %s...\n".formatted(playerAttack, monster1);
+        String message = "Tu te fends %s dans la gueule à l'intention %s...\n".formatted(playerAttack, monsterOf);
 
         if (true == fightResult.playerHit()) {
             if (true == fightResult.playerCritical()) {
                 message += "Le coup est porté avec brio... ";
             }
 
-            message += "%s est touché de plein fouet et perd %s PdV(s)...".formatted(monster2, fightResult.damageDealt());
+            message += "%s est touché de plein fouet et perd %s PdV(s)...".formatted(monsterThe, fightResult.damageDealt());
         } else {
             message += "Mais tu te rates lamentablement...";
         }
 
         if (false == fightResult.monsterDefeated()) {
             message += "\n\n";
-            message += "%s riposte par %s ".formatted(monster2, monster.getAttack());
+            message += "%s riposte par %s ".formatted(monsterThe, monster.getAttack());
 
             if (false == fightResult.playerDodged()) {
                 message += "et te touche, tu perds %sPdV(s) ".formatted(fightResult.damageReceived());
@@ -119,7 +119,7 @@ public class FightPveHandler implements ICollisionHandler {
                 message += " mais il te rate lamentablement...";
             }
         } else {
-            message += "\n %s s'écroule et prend la fuite...".formatted(monster2);
+            message += "\n %s s'écroule et prend la fuite...".formatted(monsterThe);
         }
 
         if (true == fightResult.playerHit()) {
