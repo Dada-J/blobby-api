@@ -1,6 +1,9 @@
 package fr.damienjourdan.blobby_api.model;
 
+import fr.damienjourdan.blobby_api.model.type.Gender;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -20,4 +23,9 @@ public class Monster {
     private Integer minLevel;
     private Integer maxLevel;
     private String spriteKey;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+    private String attack;
 }

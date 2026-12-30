@@ -3,9 +3,11 @@ package fr.damienjourdan.blobby_api.service.collision_handler;
 import org.springframework.stereotype.Component;
 
 import fr.damienjourdan.blobby_api.dto.MoveOutputDto;
+import fr.damienjourdan.blobby_api.model.Monster;
 import fr.damienjourdan.blobby_api.model.MonsterInstance;
 import fr.damienjourdan.blobby_api.model.Player;
 import fr.damienjourdan.blobby_api.model.World;
+import fr.damienjourdan.blobby_api.model.type.Gender;
 import fr.damienjourdan.blobby_api.repository.MonsterInstanceRepository;
 import fr.damienjourdan.blobby_api.service.CollisionType;
 import fr.damienjourdan.blobby_api.service.FightService;
@@ -60,41 +62,6 @@ public class FightPveHandler implements ICollisionHandler {
 
         gameSyncService.broadcastWorldState(world);
 
-        // String message = """
-        // Tu te fends d'une belle mandale dans la gueule à l'intention du Gros Panda...
-        // le coup est porté avec brio... Le Gros Panda est touché de plein fouet et perd 5080PdV(s)...
-
-        // Le Gros Panda riposte par un beau coup de griffe mais il te rate lamentablement...
-
-        // Tu gagnes 13364 xps et 1740 point(s) de folie... accédant par là même au niveau 2158 !!!
-        // """;
-
-        String message = """
-            damageDealt : %s PdV(s)
-            damageReceived : %s PdV(s)
-            experienceGained : %s xps
-            monsterCountered : %s
-            monsterDefeated : %s
-            playerCritical : %s
-            playerHit : %s
-            playerDodged : %s
-            playerDefeated : %s
-            hasLevelUp : %s
-            level : %s
-        """.formatted(
-            fightResult.damageDealt(),
-            fightResult.damageReceived(),
-            fightResult.experienceGained(),
-            fightResult.monsterCountered(),
-            fightResult.monsterDefeated(),
-            fightResult.playerCritical(),
-            fightResult.playerHit(),
-            fightResult.playerDodged(),
-            fightResult.playerDefeated(),
-            progress.hasLevelUp(),
-            progress.level()
-        );
-
         return new MoveOutputDto.CombatTriggered(
             player.getPosition().getX(),
             player.getPosition().getY(),
@@ -106,7 +73,64 @@ public class FightPveHandler implements ICollisionHandler {
             progress.statPointsGained(),
             playerService.findSpec(player.getId()),
             playerService.findWallet(player.getId()),
-            message
+            this.messageBuilder(fightResult, progress, currentMonster, player)
         );
+    }
+
+    private String messageBuilder(
+        CombatMath.ExchangeOutcome fightResult,
+        ExperienceProgression progress,
+        MonsterInstance monsterI,
+        Player player
+    ) {
+        Monster monster =  monsterI.getMonster(); 
+
+        String monster1 = "du " + monster.getName();
+        String monster2 = "Le " + monster.getName();
+
+        if (Gender.FEMALE == monster.getGender()) {
+            monster1 = "de la " + monster.getName();
+            monster2 = "La " + monster.getName();
+        }
+
+        String playerAttack = "d'une belle mandale";
+        String message = "Tu te fends %s dans la gueule à l'intention %s...\n".formatted(playerAttack, monster1);
+
+        if (true == fightResult.playerHit()) {
+            if (true == fightResult.playerCritical()) {
+                message += "Le coup est porté avec brio... ";
+            }
+
+            message += "%s est touché de plein fouet et perd %s PdV(s)...".formatted(monster2, fightResult.damageDealt());
+        } else {
+            message += "Mais tu te rates lamentablement...";
+        }
+
+        if (false == fightResult.monsterDefeated()) {
+            message += "\n\n";
+            message += "%s riposte par %s ".formatted(monster2, monster.getAttack());
+
+            if (false == fightResult.playerDodged()) {
+                message += "et te touche, tu perds %sPdV(s) ".formatted(fightResult.damageReceived());
+                if (true == fightResult.playerDefeated()) {
+                    message += "te faisant passer au statut de larve immonde...";
+                }
+            } else {
+                message += " mais il te rate lamentablement...";
+            }
+        } else {
+            message += "\n %s s'écroule et prend la fuite...".formatted(monster2);
+        }
+
+        if (true == fightResult.playerHit()) {
+            message += "\n\n";
+            message += "Tu gagnes %s xps et %s point(s) de folie...".formatted(fightResult.experienceGained(), 0);
+
+            if (true == progress.hasLevelUp()) {
+                message += "accédant par là même au niveau %s !!!".formatted(progress.level());
+            }
+        }
+
+        return message;
     }
 }
